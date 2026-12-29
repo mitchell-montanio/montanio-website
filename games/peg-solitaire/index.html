@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#173f4f">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.json"><title>Peg Solitaire</title>
+<style>*{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+body{background:#173f4f;color:#eef3ee;font:17px -apple-system,system-ui,sans-serif;text-align:center;touch-action:manipulation;padding:calc(env(safe-area-inset-top) + 10px) 8px env(safe-area-inset-bottom)}
+main{max-width:420px;margin:auto}button{font:inherit;color:inherit;background:none;border:1px solid #fff6;border-radius:8px;padding:8px 12px}
+#msg{min-height:32px;margin:12px;font-size:21px}#b{display:grid;gap:3px}#b{grid-template-columns:repeat(7,1fr)}#b button{aspect-ratio:1;border-radius:50%;padding:0;background:#0004}
+#b .p{background:#d9a441}#b .s{outline:3px solid #fff}#b .x{visibility:hidden}</style></head><body><main><h2>Peg Solitaire</h2><div id="msg"></div><div id="b"></div>
+<p><button id="new">New game</button> <button id="undo">Undo</button></p></main><script>
+const $=i=>document.getElementById(i),el=(t,p)=>p.appendChild(document.createElement(t));
+let a,s,h;
+function start(){a=[...Array(49)].map((_,i)=>{const x=i%7,y=i/7|0;return (x<2||x>4)&&(y<2||y>4)?-1:i==24?0:1});s=null;h=[];draw()}
+const mid=(f,t)=>{const dx=Math.abs(f%7-t%7),dy=Math.abs((f/7|0)-(t/7|0));return a[f]==1&&a[t]==0&&(dx+dy==2&&dx*dy==0)&&a[(f+t)/2]==1};
+function tap(i){if(a[i]==1)s=i;else if(s!==null&&mid(s,i)){h.push([...a]);a[(s+i)/2]=a[s]=0;a[i]=1;s=null}draw()}
+function draw(){$('b').innerHTML='';a.forEach((v,i)=>{const e=el('button',$('b'));e.className=(v<0?'x':v?'p':'')+(i===s?' s':'');e.onclick=()=>tap(i)});
+const n=a.filter(v=>v==1).length,can=a.some((v,f)=>a.some((w,t)=>mid(f,t)));
+$('msg').textContent=n==1?'🎉 You won!':can?n+' pegs left':'No moves. '+n+' pegs left'}
+$('undo').onclick=()=>{if(h.length){a=h.pop();s=null;draw()}};
+$('new').onclick=start;start();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+<details style="max-width:420px;margin:16px auto;text-align:center;line-height:1.5"><summary style="display:inline-block;border:1px solid #fff6;border-radius:8px;padding:8px 12px">How to play</summary><p>Remove pegs by jumping over them, aiming to finish with just one.</p>
+<p>Tap a peg, then tap an empty hole two spaces away with a peg in between. The jumped peg is removed.</p>
+<p>Jumps go up, down, left or right, never diagonally. The game ends when no jumps are left. Use Undo to take back a move.</p></details>
+</body></html>

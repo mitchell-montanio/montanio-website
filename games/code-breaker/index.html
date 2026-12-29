@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#173f4f">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.json"><title>Code Breaker</title>
+<style>*{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+body{background:#173f4f;color:#eef3ee;font:17px -apple-system,system-ui,sans-serif;text-align:center;touch-action:manipulation;padding:calc(env(safe-area-inset-top) + 10px) 8px env(safe-area-inset-bottom)}
+main{max-width:420px;margin:auto}button{font:inherit;color:inherit;background:none;border:1px solid #fff6;border-radius:8px;padding:8px 12px}
+#msg{min-height:32px;margin:12px;font-size:21px}#b{display:grid;gap:3px}.row{display:flex;gap:8px;justify-content:center;align-items:center;margin:6px}.row i{width:36px;height:36px;border-radius:50%;background:#0004;font-style:normal;line-height:36px;font-weight:700;color:#16181d}
+.row span{width:70px;text-align:left;letter-spacing:2px}#pick button{width:44px;height:44px;border-radius:50%;padding:0;color:#16181d;font-weight:700;margin:2px}</style></head><body><main><h2>Code Breaker</h2><div id="msg"></div><div id="b"></div><div id="pick"></div>
+<p><button id="new">New game</button> <button id="del">Delete</button></p></main><script>
+const $=i=>document.getElementById(i),el=(t,p)=>p.appendChild(document.createElement(t));
+const C=['#e5575c','#f09a3e','#f2d64b','#5cc07a','#5aa9e6','#b98ae0'];
+let secret,cur,rows,over;
+const peg=(p,v)=>{const e=el('i',p);if(v!==undefined){e.style.background=C[v];e.textContent=v+1}};
+function start(){secret=[0,0,0,0].map(()=>Math.random()*6|0);cur=[];rows=[];over=false;$('msg').textContent='● right spot  ○ wrong spot';draw()}
+function draw(){const b=$('b');b.innerHTML='';[...rows,...(over?[]:[{g:cur,f:''}])].forEach(r=>{const d=el('div',b);d.className='row';for(let i=0;i<4;i++)peg(d,r.g[i]);el('span',d).textContent=r.f})}
+C.forEach((c,v)=>{const e=el('button',$('pick'));e.style.background=c;e.textContent=v+1;e.onclick=()=>{if(over)return;cur.push(v);if(cur.length==4)score();draw()}});
+function score(){const hit=cur.filter((v,i)=>v==secret[i]).length;let all=0;for(let v=0;v<6;v++)all+=Math.min(cur.filter(x=>x==v).length,secret.filter(x=>x==v).length);
+rows.push({g:cur,f:'●'.repeat(hit)+'○'.repeat(all-hit)});cur=[];
+if(hit==4){over=true;$('msg').textContent='🎉 Cracked in '+rows.length+'!'}else if(rows.length==10){over=true;$('msg').textContent='Out of guesses. Code: '+secret.map(v=>v+1).join(' ')}}
+$('del').onclick=()=>{cur.pop();draw()};
+$('new').onclick=start;start();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+<details style="max-width:420px;margin:16px auto;text-align:center;line-height:1.5"><summary style="display:inline-block;border:1px solid #fff6;border-radius:8px;padding:8px 12px">How to play</summary><p>Guess the secret code of four colors. Colors can repeat. Tap four colors to make a guess; you get 10 guesses.</p>
+<p>● = one of your colors is right and in the right spot<br>○ = one is a right color in the wrong spot<br>No mark = that one isn't in the code.</p>
+<p>The marks don't say which peg they mean. Example: ●○ means one peg is exactly right and one more belongs elsewhere.</p></details>
+</body></html>
