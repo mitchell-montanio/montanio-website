@@ -108,7 +108,7 @@ function render(){
  const top=document.getElementById('top'),tab=document.getElementById('tab');
  top.innerHTML=tab.innerHTML='';
  const stock=box('s','↻');if(g.p.s.length)stock.append(card(g.p.s.at(-1),'s',0,0));stock.onclick=draw;
- const waste=box('w');g.p.w.slice(-3).forEach((c,k,a)=>{const e=card(c,'w',g.p.w.length-a.length+k,0);e.style.left=`calc(var(--w)*${k*.45} - 1px)`;waste.append(e)});
+ const waste=box('w');g.p.w.slice(-2).forEach((c,k,a)=>waste.append(card(c,'w',g.p.w.length-a.length+k,0)));
  top.append(stock,waste,document.createElement('div'));
  for(let f=0;f<4;f++){const n='f'+f,b=box(n,'A');g.p[n].slice(-2).forEach((c,k,a)=>b.append(card(c,n,g.p[n].length-a.length+k,0)));top.append(b)}
  const w=(Math.min(innerWidth,532)-36)/7;
