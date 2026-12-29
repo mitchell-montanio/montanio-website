@@ -15,7 +15,10 @@ main{max-width:460px;margin:auto}button{font:inherit;color:inherit;background:no
 .c{position:relative}
 .c{width:90%;max-width:30px;aspect-ratio:1;border-radius:50%;flex:none;font-size:14px;display:grid;place-items:center;border:2px solid #888}
 .w{background:var(--p0);color:var(--t0)}.k{background:var(--p1);color:var(--t1)}
-.die{display:inline-grid;place-items:center;width:48px;height:48px;margin:4px;border-radius:10px;border:2px solid #ccc;font-size:28px;font-weight:700;vertical-align:middle}
+.die{display:inline-grid;grid-template:repeat(3,1fr)/repeat(3,1fr);width:54px;height:54px;padding:8px;margin:4px 8px;border-radius:14px;vertical-align:middle;
+background-image:linear-gradient(145deg,#ffffff55,#ffffff00 45%,#00000055);box-shadow:inset 0 0 0 1px #ffffff55,inset -2px -3px 5px #0005,0 6px 10px #0007}
+.die i{width:9px;height:9px;border-radius:50%;place-self:center}.die i.on{background:currentColor;box-shadow:inset 0 1px 2px #0006}
+.roll{animation:roll .5s ease-out}@keyframes roll{0%{transform:translateY(-18px) rotate(-200deg) scale(.7)}70%{transform:translateY(3px) rotate(12deg)}100%{transform:none}}
 #pick{margin:8px}#pick select{font:inherit;margin:0 10px 0 4px}
 #b .sel{outline:3px solid #fff}#b .to{outline:3px dashed #7dff9b}#b .tray{height:190px;background:#0006;border:2px solid var(--trim,#8a5a2b);border-radius:4px;padding:1px 0;display:flex;flex-direction:column;align-items:center}
 #b .tray.low{flex-direction:column-reverse}#b .tray .c{width:24px}#b .tray .c+.c{margin-top:-13px}#b .tray.low .c+.c{margin:0 0 -13px}
@@ -35,7 +38,7 @@ Once all your checkers are in your last six points, tap a checker, then tap your
 <button id="yes">Yes, start a new game</button></div></div>
 <script>
 const $=i=>document.getElementById(i),KEY='backgammon',NAME=['Red','Black'],HEX={White:['#ffffff','#16181d'],Red:['#c4232f','#fff'],Black:['#050505','#fff']};
-let g=null,sel=null,hist=[];
+let g=null,sel=null,hist=[],tumble=false;
 const die=()=>1+Math.random()*6|0;
 // r = distance to bearing off for player p (25 = bar)
 const idx=(p,r)=>p?24-r:r-1;
@@ -119,7 +122,8 @@ function draw(){
   e.onclick=()=>{if(to)return move(to);sel=m.some(x=>x.r==r)?r:null;draw()};
  }
  $('dice').innerHTML='';
- g.dice.forEach((d,i)=>{const e=document.createElement('span');e.className='die '+((g.note&&g.dice.length==2?i:p)?'k':'w');e.textContent='⚀⚁⚂⚃⚄⚅'[d-1];e.style.fontSize='40px';$('dice').append(e)});
+ g.dice.forEach((d,i)=>{const e=document.createElement('span');e.className='die '+((g.note&&g.dice.length==2?i:p)?'k':'w');const on=['4','26','246','0268','02468','023568'][d-1];for(let k=0;k<9;k++){const x=document.createElement('i');if(on.includes(k))x.className='on';e.append(x)}if(tumble)e.classList.add('roll');e.setAttribute('aria-label','Die showing '+d);$('dice').append(e)});
+ tumble=false;
  $('msg').textContent=g.fresh?'Ready to play?':g.note?g.note:won?'🎉 '+NAME[p]+' wins!':`${NAME[p]}'s turn${g.rolled&&!m.length&&g.dice.length?' (no legal move)':''}`;
  const act=$('act');
  act.textContent=g.fresh?'Start game':g.rolled?'Done':'Roll';
@@ -128,6 +132,7 @@ function draw(){
  try{localStorage.setItem(KEY,JSON.stringify(g))}catch(e){}
 }
 $('act').onclick=()=>{
+ tumble=g.fresh||!g.rolled;
  if(g.fresh){ // opening roll: one die each, higher goes first and plays both
   let x,y;do{x=die();y=die()}while(x==y);
   Object.assign(g,{fresh:false,turn:x>y?0:1,dice:[x,y],rolled:true,note:`${NAME[0]} rolled ${x}, ${NAME[1]} rolled ${y}. ${NAME[x>y?0:1]} starts!`});
