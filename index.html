@@ -1,103 +1,103 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Montanio | Home</title>
-    <meta name="description" content="Welcome to Mitchell Montanio's website. Find contact details, and more soon, of an experienced Data Engineer, Analyst, and Scientist.">
-
-    <link rel="icon" type="image/png" href="images/m_favicon_simple_t.png">
-    <link rel="canonical" href="https://www.montanio.org/">
-    <link rel="stylesheet" href="css/styles.css">
-
-    <!-- JSON-LD Markup -->
-    <script type="application/ld+json">
-        {
-          "@context": "https://schema.org",
-          "@type": "Person",
-          "name": "Mitchell Montanio",
-          "jobTitle": "Data Engineer",
-          "url": "www.montanio.org",
-          "email": "mailto:mitchell@mitchellmontanio.com",
-          "sameAs": [
-            "https://www.linkedin.com/in/mitchell-montanio-95920b151/"
-          ]
-        }
-    </script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mitchell Montanio | Data, software, and AI engineering</title>
+<meta name="description" content="Mitchell Montanio works in data, software, and AI engineering. Career, interests, and contact.">
+<link rel="icon" type="image/png" href="images/m_favicon_simple_t.png">
+<link rel="canonical" href="https://www.montanio.org/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap">
+<link rel="stylesheet" href="css/home.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Person","name":"Mitchell Montanio","url":"https://www.montanio.org/",
+"email":"mailto:mitchell@mitchellmontanio.com","alumniOf":"Louisiana State University",
+"knowsAbout":["Data engineering","Software engineering","AI engineering"],
+"sameAs":["https://www.linkedin.com/in/mitchell-montanio-95920b151/"]}
+</script>
 </head>
 <body>
-    <!-- Container for entire page -->
-    <div class="page-container">
-        <!-- Header -->
-        <header class="navbar">
-            <!-- <h1>Website Title</h1> -->
-            <ul class="nav-links">
-                <li><a href="#home">Home</a></li>
-                <li>|</li>
-                <li><a href="#about">About</a></li>
-                <li>|</li>
-                <li><a href="#contact">Contact</a></li>
-                <!-- <li>|</li>
-                <li><a href="#resume">Resume</a></li> -->
-            </ul>
-        </header>
+<nav><a href="#work">Work</a><a href="#off">Off the clock</a><a href="#contact">Contact</a></nav>
+<main>
+<header class="hero">
+  <h1>Mitchell<br>Montanio</h1>
+  <p class="lead">I work in data, software, and AI engineering: building the systems that get information where it needs to be, in a shape people can use.</p>
+  <a class="button" href="https://www.linkedin.com/in/mitchell-montanio-95920b151/" target="_blank" rel="noopener">See my experience on LinkedIn</a>
+</header>
 
-        <!-- Main Content -->
-        <main class="content">
-            <div class="parent-container">
-                <div class="container" id="home">
-                    <h1>Mitchell Montanio</h1>
-                    <h3>Senior Data Engineer</h3>
-                </div>
-                <div class="container" id="about">
-                    <h2>ABOUT</h2>
-                    <p style="text-align:justify;">
-                        I am a Senior Data Engineer with over 5 years of experience in data engineering. My education background consists of a Bachelor of Science in Information Systems and a Master of Science in Analytics, both from Louisiana State University. My focus is on building scalable data solutions and optimizing data pipelines to drive business insights.<br><br>
-                        I thrive on tackling complex technical challenges, including designing efficient data architectures, engineering robust software solutions, and enabling seamless data integration for analytics and business intelligence. My work bridges the gap between software and data engineering, ensuring that data is both accessible and actionable.<br><br>
-                        I am passionate about leveraging data to inform strategic decisions and drive innovation. I continuously seek opportunities to enhance my skills and stay updated with the latest advancements in data engineering, software development, and data science.
-                    </p>
-                    
-                </div>
-                <div class="container" id="contact">
-                    <h2>CONTACT</h2>
-                    <p>Email: <a href="mailto:mitchell@mitchellmontanio.com">mitchell@mitchellmontanio.com</a></p>
-                    <!-- <p class="social-links"> -->
-                        <a href="https://www.linkedin.com/in/mitchell-montanio-95920b151/" target="_blank", class="button-link">LinkedIn</a>
-                    <!-- </p> -->
-                </div>
-                <!-- <div class="container" id="resume">
-                    <p><a href="documents/resume.pdf" target="_blank" class="button-link">Download Resume</a></p>
-                </div> -->
-            </div>
-        </main>
+<section id="work">
+  <h2>Work</h2>
+  <p class="big">Messy data goes in. Something people can trust comes out.</p>
+  <ol class="flow">
+    <li><b>Connect</b>Bringing scattered systems and sources together.</li>
+    <li><b>Engineer</b>Designing architectures and software that hold up.</li>
+    <li><b>Put to use</b>Feeding analytics, business decisions, and, increasingly, AI.</li>
+  </ol>
+  <p>My work bridges data, software, and AI: building reliable data foundations, writing solid software, and putting AI to practical use.</p>
+</section>
 
-        <!-- Footer -->
-        <hr class="custom-hr">
-        
-        <footer class="footer">
-            <div class="footer-container">
-                <p>Copyright &copy; 2025 Mitchell Montanio. All rights reserved.</p>
-            </div>
-        </footer>
-    </div>
+<section id="lately" hidden>
+  <h2>Lately</h2>
+  <ul id="entries"></ul>
+</section>
 
-    <!-- JavaScript -->
-    <script>
-        document.querySelectorAll('.nav-links a').forEach(anchor => {
-            anchor.addEventListener('click', function (e) {
-                e.preventDefault();
+<section id="off">
+  <h2>Off the clock</h2>
+  <p>I am a husband and father first. When I get some time to myself, I’m usually playing games or watching a movie.</p>
+  <ul class="tiles">
+    <li class="wide" style="--c:#76c7c0"><span aria-hidden="true">🏡</span><b>Family</b>Being a husband and a dad is my main priority.</li>
+    <li style="--c:#4caf50"><span aria-hidden="true">♟️</span><b>Chess</b>Blitz is my usual. Think fast!</li>
+    <li style="--c:#f08a3c"><span aria-hidden="true">🏀</span><b>Basketball</b>Play a game of HORSE?</li>
+    <li style="--c:#b9825a"><span aria-hidden="true">🏈</span><b>Football</b>Geaux Tigers!</li>
+    <li style="--c:#e5544b"><span aria-hidden="true">🏓</span><b>Table tennis</b>Challenges always accepted.</li>
+    <li class="wide" style="--c:#e6c34a"><span aria-hidden="true">🎬</span><b>Movies</b>Watching as many as I can. Recommendations are always welcome.</li>
+  </ul>
+</section>
 
-                const targetId = this.getAttribute('href');
-                const targetElement = document.querySelector(targetId);
+<section id="contact">
+  <h2>Your turn</h2>
+  <p>Got a data puzzle, a film I shouldn’t miss, or a game in mind? My inbox is open.</p>
+  <p class="actions"><a class="button" href="mailto:mitchell@mitchellmontanio.com">Email me</a>
+  <a class="button ghost" href="https://www.linkedin.com/in/mitchell-montanio-95920b151/" target="_blank" rel="noopener">Connect on LinkedIn</a></p>
+</section>
+</main>
+<footer><p>© <span id="year">2026</span> Mitchell Montanio <span id="updated"></span></p></footer>
 
-                const offsetPosition = targetElement.getBoundingClientRect().top + window.pageYOffset - 80; // Adjust the offset value
+<script>
+// Set to the month you started, e.g. "2020-06", and the years count updates itself.
+const CAREER_START = null;
 
-                window.scrollTo({
-                    top: offsetPosition,
-                    behavior: 'smooth' // Smooth scrolling effect
-                });
-            });
-        });
-    </script>
+document.getElementById("year").textContent = new Date().getFullYear();
+if (CAREER_START) {
+  const years = Math.floor((Date.now() - new Date(CAREER_START + "-01")) / 31557600000);
+  document.getElementById("years").textContent = "over " + years + " years";
+}
+
+// "Lately": entries from now.json. Anything older than 18 months drops off.
+fetch("now.json").then(r => r.json()).then(list => {
+  const cutoff = new Date(); cutoff.setMonth(cutoff.getMonth() - 18);
+  list.map(e => ({ ...e, when: new Date(e.date + "-15") }))
+    .filter(e => e.when > cutoff)
+    .sort((a, b) => b.when - a.when)
+    .slice(0, 5)
+    .forEach(e => {
+      const li = document.createElement("li");
+      const t = document.createElement("time");
+      t.textContent = e.when.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+      li.append(t, e.text);
+      document.getElementById("entries").append(li);
+      document.getElementById("lately").hidden = false;
+    });
+}).catch(() => {});
+
+// Last change to this site, straight from GitHub.
+fetch("https://api.github.com/repos/mitchell-montanio/montanio-website")
+  .then(r => r.ok ? r.json() : null)
+  .then(repo => {
+    if (repo) document.getElementById("updated").textContent =
+      "· Last tinkered with " + new Date(repo.pushed_at).toLocaleDateString("en-US", { dateStyle: "long" });
+  }).catch(() => {});
+</script>
 </body>
 </html>
