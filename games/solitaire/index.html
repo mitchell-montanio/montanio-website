@@ -5,7 +5,6 @@
 <meta name="apple-mobile-web-app-title" content="Solitaire">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#173f4f">
-<link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
 <title>Solitaire</title>
 <style>
@@ -28,7 +27,9 @@ border:1px solid #0005;line-height:1;text-align:left;touch-action:none}
 .down{background:repeating-linear-gradient(45deg,#d9a441 0 3px,#a8741f 3px 6px);border:2px solid #fbfaf4}
 .drag{z-index:99;box-shadow:0 8px 16px #0007;pointer-events:none}
 #win{display:none;text-align:center;font-size:28px;padding:30px}
-</style>    <link rel="icon" type="image/png" href="/images/m_favicon_simple_t.png">
+</style>    <link rel="icon" href="/favicon.ico" sizes="48x48">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 </head><body><main>
 <header><span id="info"></span><button id="undo">Undo</button><button id="new">New game</button></header>
 <div class="row" id="top"></div><div class="row" id="tab"></div><div id="win">You won!</div>

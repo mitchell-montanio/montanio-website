@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#173f4f"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.json"><title>Connect Four</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#173f4f"><link rel="manifest" href="manifest.json"><title>Connect Four</title>
 <style>*{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 body{background:#173f4f;color:#eef3ee;font:17px -apple-system,system-ui,sans-serif;text-align:center;touch-action:manipulation;padding:calc(env(safe-area-inset-top) + 10px) 6px env(safe-area-inset-bottom)}
 main{max-width:440px;margin:auto}button{font:inherit;color:inherit;background:none;border:1px solid #fff6;border-radius:8px;padding:8px 12px}
@@ -18,7 +18,9 @@ main{max-width:440px;margin:auto}button{font:inherit;color:inherit;background:no
 #b .w{background:radial-gradient(circle closest-side,transparent 68%,#fff 70%,#fff 86%,#1f5fb8 90%)}
 .disc,#next{position:absolute;width:14.2857%;height:16.6667%;pointer-events:none}.disc{z-index:1}#next{top:-16.6667%;left:42.857%;transition:left .15s}
 .disc::after,#next::after{content:"";position:absolute;inset:6%;border-radius:50%;box-shadow:inset 0 0 0 5px #0002,inset 0 -4px 6px #0005}
-.r::after{background:#e03b3b}.y::after{background:#f7ce33}</style>    <link rel="icon" type="image/png" href="/images/m_favicon_simple_t.png">
+.r::after{background:#e03b3b}.y::after{background:#f7ce33}</style>    <link rel="icon" href="/favicon.ico" sizes="48x48">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 </head><body><main><h2>Connect Four</h2><div id="msg"></div><div id="b"></div>
 <p style="margin:12px"><button id="undo">Undo</button></p>
 <details style="margin-top:70px"><summary style="display:inline-block;border:1px solid #fff6;border-radius:8px;padding:8px 12px">How to play</summary><p style="margin-top:10px;text-align:left;line-height:1.5">Red goes first. Take turns dropping a disc: tap a column, or slide your finger across the board and let go. The first to line up four in a row, across, up or diagonally, wins. Pass the phone after each turn; Undo takes a move back.</p></details>

@@ -1,12 +1,14 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#173f4f">
-<link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.json"><title>Code Breaker</title>
+<link rel="manifest" href="manifest.json"><title>Code Breaker</title>
 <style>*{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 body{background:#173f4f;color:#eef3ee;font:17px -apple-system,system-ui,sans-serif;text-align:center;touch-action:manipulation;padding:calc(env(safe-area-inset-top) + 10px) 8px env(safe-area-inset-bottom)}
 main{max-width:420px;margin:auto}button{font:inherit;color:inherit;background:none;border:1px solid #fff6;border-radius:8px;padding:8px 12px}
 #msg{min-height:32px;margin:12px;font-size:21px}#b{display:grid;gap:3px}.row{display:flex;gap:8px;justify-content:center;align-items:center;margin:6px}.row i{width:36px;height:36px;border-radius:50%;background:#0004;font-style:normal;line-height:36px;font-weight:700;color:#16181d}
-.row span{width:70px;text-align:left;letter-spacing:2px}#pick button{width:44px;height:44px;border-radius:50%;padding:0;color:#16181d;font-weight:700;margin:2px}</style>    <link rel="icon" type="image/png" href="/images/m_favicon_simple_t.png">
+.row span{width:70px;text-align:left;letter-spacing:2px}#pick button{width:44px;height:44px;border-radius:50%;padding:0;color:#16181d;font-weight:700;margin:2px}</style>    <link rel="icon" href="/favicon.ico" sizes="48x48">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 </head><body><main><h2>Code Breaker</h2><div id="msg"></div><div id="b"></div><div id="pick"></div>
 <p><button id="new">New game</button> <button id="del">Delete</button></p></main><script>
 const $=i=>document.getElementById(i),el=(t,p)=>p.appendChild(document.createElement(t));
