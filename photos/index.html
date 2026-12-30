@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<title>Share your photos</title>
+<style>
+:root{--bg:#eef2ec;--ink:#1f3329;--card:#fff;--line:#b8c7ba;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#14211a;--ink:#e6eee7;--card:#1d2e24;--line:#425a4a}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,sans-serif}
+main{max-width:30rem;margin:auto;padding:2rem 1.25rem}
+h1{font:600 2.2rem/1.15 Georgia,serif;margin:0 0 .5rem}
+input[type=text],button,.pick{box-sizing:border-box;width:100%;font:inherit;padding:.8rem;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.pick{display:block;text-align:center;margin:1rem 0;border-style:dashed;padding:1.6rem}
+.go{background:var(--ink);color:var(--bg);font-weight:600}
+button:disabled{opacity:.45}.link{width:auto;border:0;background:none;text-decoration:underline;padding:.4rem 1rem .4rem 0}
+li{display:flex;gap:.75rem;align-items:center;margin:.6rem 0}ul{list-style:none;padding:0}
+li img{width:64px;height:64px;object-fit:cover;border-radius:6px}li div{flex:1;min-width:0;overflow-wrap:anywhere}
+li button{width:auto;padding:.3rem .7rem}
+</style>    <link rel="icon" type="image/png" href="/images/m_favicon_simple_t.png">
+</head><body><main>
+<h1 id="title">Share your photos</h1>
+<p id="msg" role="status">Loading…</p>
+<div id="app" hidden>
+  <label for="name">Your name or family name</label>
+  <input type="text" id="name" maxlength="80" autocomplete="name">
+  <button class="link" id="other">Someone else is using this phone</button>
+  <label class="pick">Choose up to 10 photos<input type="file" id="file" accept="image/*" multiple hidden></label>
+  <ul id="list"></ul>
+  <button class="go" id="go" disabled>Upload photos</button>
+</div>
+</main>
+<script>
+const API = "https://wedding-photos.mamontanio.workers.dev";
+const t = new URLSearchParams(location.search).get("t") || "";
+const $ = id => document.getElementById(id);
+const store = { get: k => { try { return localStorage.getItem(k) } catch { return null } },
+  set: (k, v) => { try { localStorage.setItem(k, v) } catch {} } };
+const uuid = () => crypto.randomUUID();
+let cid = store.get("cid") || uuid(), items = [], busy = false;
+store.set("cid", cid); $("name").value = store.get("name") || "";
+
+function render() {
+  $("list").replaceChildren(...items.map(it => {
+    const li = document.createElement("li"), img = new Image(), d = document.createElement("div");
+    img.src = it.url; img.alt = ""; img.onerror = () => img.hidden = true;
+    d.textContent = it.file.name + " · " + it.status;
+    li.append(img, d);
+    if (!busy && it.state !== "done") {
+      const b = document.createElement("button");
+      b.textContent = it.state === "failed" ? "Retry" : "Remove";
+      b.onclick = () => { if (it.state === "failed") send([it]); else { items = items.filter(x => x !== it); render() } };
+      li.append(b);
+    }
+    return li;
+  }));
+  $("go").disabled = busy || !$("name").value.trim() || !items.some(i => i.state !== "done");
+}
+
+function upload(it, name) {
+  return new Promise(done => {
+    const x = new XMLHttpRequest();
+    x.open("POST", API + "/upload?" + new URLSearchParams({ t, cid, pid: it.id, name, filename: it.file.name }));
+    x.upload.onprogress = e => { it.status = Math.round(e.loaded / e.total * 100) + "%"; render() };
+    x.onloadend = () => {
+      let r = {}; try { r = JSON.parse(x.responseText) } catch {}
+      it.state = x.status === 200 && r.ok ? "done" : "failed";
+      it.status = it.state === "done" ? "Uploaded" : r.error || "Failed. Check your signal and retry.";
+      render(); done();
+    };
+    it.state = "sending"; it.status = "Uploading"; x.timeout = 180000; x.send(it.file);
+  });
+}
+
+async function send(list) {
+  const name = $("name").value.trim();
+  if (!name) { $("msg").textContent = "Enter your name first."; return }
+  store.set("name", name); busy = true; $("msg").textContent = "Keep this page open while uploading."; render();
+  const queue = [...list];
+  const worker = async () => { while (queue.length) await upload(queue.shift(), name) };
+  await Promise.all([worker(), worker()]);
+  busy = false;
+  const failed = items.filter(i => i.state === "failed").length;
+  $("msg").textContent = failed ? failed + " didn’t upload. Tap Retry." : "Thanks! Your photos have been added. You can choose more.";
+  render();
+}
+
+$("file").onchange = e => {
+  if (busy) return;
+  items = items.filter(i => i.state !== "done");
+  const files = [...e.target.files], room = 10 - items.length;
+  const fit = files.filter(f => f.size <= 20 * 1024 * 1024);
+  items.push(...fit.slice(0, room).map(file => ({ file, id: uuid(), url: URL.createObjectURL(file), state: "new", status: "Ready" })));
+  $("msg").textContent = fit.length < files.length ? "Photos over 20 MB were skipped." : fit.length > room ? "Only 10 at a time. Add the rest next." : "";
+  e.target.value = ""; render();
+};
+$("name").oninput = render;
+$("other").onclick = () => { if (busy) return; cid = uuid(); store.set("cid", cid); store.set("name", ""); $("name").value = ""; items = []; render(); $("name").focus() };
+$("go").onclick = () => send(items.filter(i => i.state !== "done"));
+onbeforeunload = e => { if (busy) e.preventDefault() };
+
+fetch(API + "/event?t=" + encodeURIComponent(t)).then(r => r.json()).then(d => {
+  if (d.error) throw d.error;
+  $("title").textContent = d.name;
+  $("msg").textContent = d.open ? "Add your photos to our collection. Only we can see them." : "Uploads are closed.";
+  $("app").hidden = !d.open;
+}).catch(e => $("msg").textContent = typeof e === "string" ? e : "Couldn’t connect. Reload to try again.");
+</script></body></html>
