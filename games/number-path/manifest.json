@@ -1,6 +1,6 @@
 {
-  "name": "Hidato",
-  "short_name": "Hidato",
+  "name": "Number Path",
+  "short_name": "Number Path",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

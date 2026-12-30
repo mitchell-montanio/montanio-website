@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hidato | Mitchell Montanio</title>
+<title>Number Path | Mitchell Montanio</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1a1a1a">
 <style>
@@ -27,13 +27,12 @@ button,select{font:inherit;color:#e8e8e8;background:#262626;border:2px solid #4c
 <body>
 <a class="back" href="/games/">&larr; All games</a>
 <main>
-<h1>Hidato</h1>
+<h1>Number Path</h1>
 <p>Fill the grid so the numbers run in order, each touching the next: sideways, up, down, or diagonally.</p>
 <div id="board"></div>
 <p id="msg" aria-live="polite"></p>
 <p><select id="size" aria-label="Grid size"><option value="5">5 × 5</option><option value="6">6 × 6</option><option value="7">7 × 7</option></select>
 <button id="new">New puzzle</button> <button id="clear">Clear</button></p>
-<p><a href="/">Back home</a></p>
 </main>
 <script>
 let n, nb, grid, given, sel;

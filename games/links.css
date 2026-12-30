@@ -2,4 +2,4 @@ a, a:visited { color: #4caf50; text-decoration: none; }
 a:hover { text-decoration: underline; }
 a.button, a.button:visited { color: #1a1a1a; }
 .back { display: inline-block; margin: .75rem; }
- 
+.back { position: absolute; top: .75rem; left: .75rem; margin: 0; }
