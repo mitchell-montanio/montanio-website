@@ -1,48 +1,124 @@
 <!doctype html>
 <html lang="en">
 <head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#173f4f">
+  <title>Games | Mitchell Montanio</title>
+
   <link rel="stylesheet" href="/games/links.css">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#173f4f">
-<title>Games | Mitchell Montanio</title>
-<style>
-  body { margin: 0; min-height: 100vh; background: #173f4f; color: #eef3ee;
-         font: 18px -apple-system, system-ui, sans-serif;
-         padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
-  main { max-width: 520px; margin: auto; padding: 24px 16px; }
-  ul { list-style: none; padding: 0; display: grid; gap: 12px; }
-  a { display: flex; align-items: center; gap: 14px; padding: 12px;
-      border: 1px solid #ffffff55; border-radius: 12px; color: inherit; text-decoration: none; }
-  img { width: 56px; height: 56px; border-radius: 12px; }
-</style>
     <link rel="icon" href="/images/favicon.ico" sizes="48x48">
     <link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
 </head>
+
 <body>
-  <a class="back" href="/">&larr; Home</a>
 <main>
-  <h1>Games</h1>
-  <h2>Single Player</h2>
-  <ul>
-    <!-- To add a game, copy one <li> line and change the folder and name -->
-    <li><a href="code-breaker/"><img src="code-breaker/icon-180.png" alt="">Code Breaker</a></li>
-    <li><a href="minesweeper/"><img src="minesweeper/icon-180.png" alt="">Minesweeper</a></li>
-    <li><a href="nonograms/"><img src="nonograms/icon-180.png" alt="">Nonograms</a></li>
-    <li><a href="number-path/"><img src="number-path/icon-180.png" alt="">Number Path</a></li>
-    <li><a href="peg-solitaire/"><img src="peg-solitaire/icon-180.png" alt="">Peg Solitaire</a></li>
-    <li><a href="solitaire/"><img src="solitaire/icon-180.png" alt="">Solitaire</a></li>
-    <li><a href="sudoku/"><img src="sudoku/icon-192.png" alt="">Sudoku</a></li>
-  </ul>
-  <h2>Two Player</h2>
-  <ul>
-    <!-- To add a game, copy one <li> line and change the folder and name -->
-    <li><a href="backgammon/"><img src="backgammon/icon-180.png" alt="">Backgammon</a></li>
-    <li><a href="checkers/"><img src="checkers/icon-180.png" alt="">Checkers</a></li>
-    <li><a href="chess/"><img src="chess/icon-180.png" alt="">Chess</a></li>
-    <li><a href="four-in-a-row/"><img src="four-in-a-row/icon-180.png" alt="">Four in a Row</a></li>
-  </ul>
+  <a class="back-link" href="/">← Home</a>
+
+  <header class="hero">
+    <p class="hero-kicker">The Game Room</p>
+    <h1>Games<span class="title-dot">.</span></h1>
+    <p class="hero-description">
+      Take a break. Challenge yourself, solve a puzzle, or play a classic.
+    </p>
+  </header>
+
+  <section class="game-section">
+    <div class="section-heading">
+      <div class="section-title">
+        <div class="section-symbol">✧</div>
+        <div>
+          <h2>Single Player</h2>
+          <p class="section-description">Play at your own pace.</p>
+        </div>
+      </div>
+    </div>
+
+    <ul class="game-grid">
+      <!-- Copy a game entry to add another game. -->
+      <li><a class="game-link" href="code-breaker/">
+        <span class="game-icon"><img src="code-breaker/icon-180.png" alt=""></span>
+        <span class="game-info"><span class="game-name">Code Breaker</span><span class="game-type">Crack the hidden code</span></span>
+        <span class="game-arrow">→</span>
+      </a></li>
+
+      <li><a class="game-link" href="minesweeper/">
+        <span class="game-icon"><img src="minesweeper/icon-180.png" alt=""></span>
+        <span class="game-info"><span class="game-name">Minesweeper</span><span class="game-type">Clear the board</span></span>
+        <span class="game-arrow">→</span>
+      </a></li>
+
+      <li><a class="game-link" href="nonograms/">
+        <span class="game-icon"><img src="nonograms/icon-180.png" alt=""></span>
+        <span class="game-info"><span class="game-name">Nonograms</span><span class="game-type">Picture logic puzzles</span></span>
+        <span class="game-arrow">→</span>
+      </a></li>
+
+      <li><a class="game-link" href="number-path/">
+        <span class="game-icon"><img src="number-path/icon-180.png" alt=""></span>
+        <span class="game-info"><span class="game-name">Number Path</span><span class="game-type">Connect the numbers</span></span>
+        <span class="game-arrow">→</span>
+      </a></li>
+
+      <li><a class="game-link" href="peg-solitaire/">
+        <span class="game-icon"><img src="peg-solitaire/icon-180.png" alt=""></span>
+        <span class="game-info"><span class="game-name">Peg Solitaire</span><span class="game-type">Clear the board</span></span>
+        <span class="game-arrow">→</span>
+      </a></li>
+
+      <li><a class="game-link" href="solitaire/">
+        <span class="game-icon"><img src="solitaire/icon-180.png" alt=""></span>
+        <span class="game-info"><span class="game-name">Solitaire</span><span class="game-type">A classic card game</span></span>
+        <span class="game-arrow">→</span>
+      </a></li>
+
+      <li><a class="game-link" href="sudoku/">
+        <span class="game-icon"><img src="sudoku/icon-192.png" alt=""></span>
+        <span class="game-info"><span class="game-name">Sudoku</span><span class="game-type">Fill in the grid</span></span>
+        <span class="game-arrow">→</span>
+      </a></li>
+    </ul>
+  </section>
+
+  <section class="game-section">
+    <div class="section-heading">
+      <div class="section-title">
+        <div class="section-symbol">⇄</div>
+        <div>
+          <h2>Two Player</h2>
+          <p class="section-description">A little friendly competition.</p>
+        </div>
+      </div>
+    </div>
+
+    <ul class="game-grid">
+      <!-- Copy a game entry to add another game. -->
+      <li><a class="game-link" href="backgammon/">
+        <span class="game-icon"><img src="backgammon/icon-180.png" alt=""></span>
+        <span class="game-info"><span class="game-name">Backgammon</span><span class="game-type">Race and capture</span></span>
+        <span class="game-arrow">→</span>
+      </a></li>
+
+      <li><a class="game-link" href="checkers/">
+        <span class="game-icon"><img src="checkers/icon-180.png" alt=""></span>
+        <span class="game-info"><span class="game-name">Checkers</span><span class="game-type">Jump to victory</span></span>
+        <span class="game-arrow">→</span>
+      </a></li>
+
+      <li><a class="game-link" href="chess/">
+        <span class="game-icon"><img src="chess/icon-180.png" alt=""></span>
+        <span class="game-info"><span class="game-name">Chess</span><span class="game-type">The ultimate strategy game</span></span>
+        <span class="game-arrow">→</span>
+      </a></li>
+
+      <li><a class="game-link" href="four-in-a-row/">
+        <span class="game-icon"><img src="four-in-a-row/icon-180.png" alt=""></span>
+        <span class="game-info"><span class="game-name">Four in a Row</span><span class="game-type">Connect four to win</span></span>
+        <span class="game-arrow">→</span>
+      </a></li>
+    </ul>
+  </section>
 </main>
 </body>
 </html>
