@@ -62,7 +62,7 @@ function celebrate(name){
   if(a.length<500)for(let i=0;i<3;i++)a.push(bit(rnd(W),-10,rnd(2)-1,2+rnd(2),400));
   if(ms-last>500){last=ms;const px=W*(.15+rnd(.7)),py=H*(.1+rnd(.35));for(let i=0;i<40;i++){const t=rnd(6.3),v=1+rnd(4);a.push(bit(px,py,Math.cos(t)*v,Math.sin(t)*v,60))}}
   x.clearRect(0,0,W,H);
-  a=a.filter(p=>p.life-->0&&p.y<H);
+  a=a.filter(p=>(p.life--)>0&&p.y<H);
   for(const p of a){p.x+=p.vx;p.y+=p.vy;if(p.life<60)p.vy+=.06;p.r+=.15;
    x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=`hsl(${p.h},95%,62%)`;x.fillRect(-4,-2,8,5);x.restore()}
   requestAnimationFrame(frame);
