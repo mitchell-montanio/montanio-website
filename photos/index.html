@@ -75,7 +75,7 @@ function render() {
   }));
   const left = items.filter(i => i.state !== "done").length;
   $("go").hidden = !left; $("go").disabled = busy;
-  $("go").textContent = busy ? "Sending…" : left === 1 ? "Share this photo" : `Share ${left} photos`;
+  $("go").textContent = busy ? "Sending…" : left === 1 ? "Upload this photo" : `Upload ${left} photos`;
 }
 
 function upload(it, name) {
@@ -118,7 +118,7 @@ function add(e) {
   items = items.filter(i => i.state !== "done");
   const fit = files.filter(f => f.size <= 20 * 1024 * 1024), room = 10 - items.length;
   items.push(...fit.slice(0, room).map(file => ({ file, id: crypto.randomUUID(), url: URL.createObjectURL(file), state: "new" })));
-  say(fit.length < files.length ? "A photo over 20 MB was skipped." : fit.length > room ? "Ten at a time. Add the rest next!" : "Looking good!");
+  say(fit.length < files.length ? "A photo over 20 MB was skipped." : fit.length > room ? "Ten at a time. Add the rest next!" : "Make sure you upload your photos!");
   render();
 }
 $("cam").onchange = $("lib").onchange = add;
