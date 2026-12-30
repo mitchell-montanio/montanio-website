@@ -3,7 +3,14 @@
 const btn=document.getElementById('new');if(!btn)return;
 btn.textContent='New game';
 btn.style.cssText='display:block;margin:60px auto 30px;font:14px -apple-system,system-ui,sans-serif;opacity:.7;background:none;color:#eef3ee;border:1px solid #fff6;border-radius:8px;padding:8px 12px';
-document.body.append(btn);
+
+// Sit just under "How to play", well away from the game controls. Without it, go to the bottom.
+const help=document.querySelector('details');
+if(help){
+ help.style.marginTop='70px';
+ btn.style.marginTop='16px';
+ help.after(btn);
+}else document.body.append(btn);
 
 const finished=()=>{
  const win=document.getElementById('win'),msg=document.getElementById('msg');
