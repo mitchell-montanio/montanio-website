@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hidato | Mitchell Montanio</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#1a1a1a">
+<link rel="icon" type="image/png" href="/images/m_favicon_simple_t.png">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#1a1a1a;color:#e8e8e8;font:1rem/1.5 'Helvetica Neue',Arial,sans-serif;text-align:center;padding:1rem}
+main{max-width:30rem;margin:auto}
+h1{color:#4caf50;font-size:2.5rem}
+a{color:#4caf50}
+#board{display:grid;gap:4px;margin:1rem 0}
+#board button{aspect-ratio:1;padding:0;font-size:clamp(1rem,5vw,1.5rem);background:#262626;color:#76c7c0;border:2px solid #3a3a3a}
+#board .given{background:#3a3a3a;color:#fff;font-weight:700}
+#board .sel{border-color:#4caf50;background:#24442a}
+button,select{font:inherit;color:#e8e8e8;background:#262626;border:2px solid #4caf50;border-radius:6px;padding:.4rem .8rem;cursor:pointer}
+#msg{min-height:3em}
+</style>
+</head>
+<body>
+<main>
+<h1>Hidato</h1>
+<p>Fill the grid so the numbers run in order, each touching the next: sideways, up, down, or diagonally.</p>
+<div id="board"></div>
+<p id="msg" aria-live="polite"></p>
+<p><select id="size" aria-label="Grid size"><option value="5">5 × 5</option><option value="6">6 × 6</option><option value="7">7 × 7</option></select>
+<button id="new">New puzzle</button> <button id="clear">Clear</button></p>
+<p><a href="/">Back home</a></p>
+</main>
+<script>
+let n, nb, grid, given, sel;
+const rand = a => a[Math.floor(Math.random() * a.length)];
+
+function neighbors(size) {
+  return [...Array(size * size).keys()].map(i => {
+    const out = [];
+    for (let r = -1; r <= 1; r++) for (let c = -1; c <= 1; c++) {
+      const y = Math.floor(i / size) + r, x = i % size + c;
+      if ((r || c) && y >= 0 && y < size && x >= 0 && x < size) out.push(y * size + x);
+    }
+    return out;
+  });
+}
+
+// Random path through every cell ("backbite": repeatedly reshape a snake)
+function makePath() {
+  let p = [];
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) p.push(y * n + (y % 2 ? n - 1 - x : x));
+  for (let k = 0; k < n * n * 40; k++) {
+    if (Math.random() < .5) p.reverse();
+    const j = p.indexOf(rand(nb[p[0]]));
+    if (j > 1) p = p.slice(0, j).reverse().concat(p.slice(j));
+  }
+  return p;
+}
+
+// True only if the clues are proven to have exactly one solution
+function unique(clues) {
+  const at = [], g = clues.slice(), total = n * n;
+  g.forEach((v, i) => { if (v) at[v] = i; });
+  let found = 0, steps = 0;
+  const dist = (a, b) => Math.max(Math.abs(a % n - b % n), Math.abs(Math.floor(a / n) - Math.floor(b / n)));
+  function go(cell, v) {
+    if (found > 1 || ++steps > 30000) return;
+    if (v === total) { found++; return; }
+    let next = v + 1;
+    while (next < total && !at[next]) next++;
+    if (dist(cell, at[next]) > next - v) return;
+    if (at[v + 1] !== undefined) { if (nb[cell].includes(at[v + 1])) go(at[v + 1], v + 1); return; }
+    for (const c of nb[cell]) if (!g[c]) { g[c] = v + 1; go(c, v + 1); g[c] = 0; }
+  }
+  go(at[1], 1);
+  return found === 1 && steps <= 30000;
+}
+
+function makePuzzle(size) {
+  n = size; nb = neighbors(n);
+  const clues = Array(n * n).fill(0);
+  makePath().forEach((cell, i) => clues[cell] = i + 1);
+  const order = [...clues.keys()].sort(() => Math.random() - .5);
+  for (const i of order) {
+    const v = clues[i];
+    if (v === 1 || v === n * n) continue;
+    clues[i] = 0;
+    if (!unique(clues)) clues[i] = v;
+  }
+  return clues;
+}
+
+const $ = id => document.getElementById(id);
+const solved = () => grid.every(v => v) && grid.every((v, i) => v === n * n || nb[i].includes(grid.indexOf(v + 1)));
+
+function draw(message) {
+  $("board").style.gridTemplateColumns = `repeat(${n},1fr)`;
+  $("board").replaceChildren(...grid.map((v, i) => {
+    const b = document.createElement("button");
+    b.textContent = v || "";
+    b.className = (given[i] ? "given" : "") + (v && v === sel ? " sel" : "");
+    b.setAttribute("aria-label", v ? "Number " + v : "Empty cell");
+    b.onclick = () => tap(i);
+    return b;
+  }));
+  $("msg").textContent = solved() ? "Solved! Nicely done." :
+    message || (grid.includes(sel + 1) ? "Tap a number to continue from it." : `Place ${sel + 1} next to ${sel}.`);
+}
+
+function tap(i) {
+  const v = grid[i];
+  if (v) {
+    if (v === sel && !given[i]) { grid[i] = 0; sel = v - 1; while (!grid.includes(sel)) sel--; }
+    else sel = v;
+    return draw();
+  }
+  const next = sel + 1;
+  if (grid.includes(next) || next > n * n) return draw("Tap a number to continue from it.");
+  if (!nb[grid.indexOf(sel)].includes(i)) return draw(`${next} has to touch ${sel}.`);
+  grid[i] = sel = next;
+  draw();
+}
+
+function reset() { grid = given.slice(); sel = 1; draw(); }
+function start() {
+  $("msg").textContent = "Building a puzzle…";
+  setTimeout(() => { given = makePuzzle(+$("size").value); reset(); }, 30);
+}
+$("new").onclick = $("size").onchange = start;
+$("clear").onclick = () => given && reset();
+start();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>
