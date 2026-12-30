@@ -3,9 +3,9 @@ import re
 from pathlib import Path
 
 TAGS = [
-    '<link rel="icon" href="/favicon.ico" sizes="48x48">',
-    '<link rel="icon" href="/favicon.svg" type="image/svg+xml">',
-    '<link rel="apple-touch-icon" href="/apple-touch-icon.png">',
+    '<link rel="icon" href="images/favicon.ico" sizes="48x48">',
+    '<link rel="icon" href="images/favicon.svg" type="image/svg+xml">',
+    '<link rel="apple-touch-icon" href="images/apple-touch-icon.png">',
 ]
 # Matches existing favicon and apple-touch-icon links
 OLD = re.compile(r'[ \t]*<link\b[^>]*\brel\s*=\s*["\'](?:(?:shortcut )?icon|apple-touch-icon(?:-precomposed)?)["\'][^>]*>[ \t]*\r?\n?', re.I)
