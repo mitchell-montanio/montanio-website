@@ -3,30 +3,46 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <title>Share your photos</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eef2ec;--ink:#1f3329;--card:#fff;--line:#b8c7ba;color-scheme:light dark}
-@media(prefers-color-scheme:dark){:root{--bg:#14211a;--ink:#e6eee7;--card:#1d2e24;--line:#425a4a}}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,sans-serif}
-main{max-width:30rem;margin:auto;padding:2rem 1.25rem}
-h1{font:600 2.2rem/1.15 Georgia,serif;margin:0 0 .5rem}
-input[type=text],button,.pick{box-sizing:border-box;width:100%;font:inherit;padding:.8rem;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
-.pick{display:block;text-align:center;margin:1rem 0;border-style:dashed;padding:1.6rem}
-.go{background:var(--ink);color:var(--bg);font-weight:600}
-button:disabled{opacity:.45}.link{width:auto;border:0;background:none;text-decoration:underline;padding:.4rem 1rem .4rem 0}
-li{display:flex;gap:.75rem;align-items:center;margin:.6rem 0}ul{list-style:none;padding:0}
-li img{width:64px;height:64px;object-fit:cover;border-radius:6px}li div{flex:1;min-width:0;overflow-wrap:anywhere}
-li button{width:auto;padding:.3rem .7rem}
-</style>    <link rel="icon" type="image/png" href="/images/m_favicon_simple_t.png">
-</head><body><main>
-<h1 id="title">Share your photos</h1>
-<p id="msg" role="status">Loading…</p>
+:root{--bg:#f6f3ef;--card:#fffdfb;--ink:#35443a;--sage:#5f7a66;--rose:#c9929b;--blush:#f0dfe0;--on:#fff;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#1c241f;--card:#26302a;--ink:#eee8e4;--sage:#9db5a3;--rose:#cf9aa3;--blush:#3d3034;--on:#18201b}}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% -10%,var(--blush),transparent 55%),var(--bg);color:var(--ink);font:17px/1.5 system-ui,sans-serif;text-align:center}
+main{max-width:26rem;margin:auto;padding:2.5rem 1.25rem}
+h1{font:600 2.6rem/1.1 "Cormorant Garamond",Georgia,serif;margin:0}
+.rule{width:4rem;height:2px;background:var(--rose);margin:.9rem auto}
+p{margin:.5rem 0 1.5rem}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.pick,#go{border-radius:18px;font:inherit;font-weight:600;cursor:pointer;transition:transform .15s}
+.pick{display:flex;flex-direction:column;align-items:center;gap:.4rem;padding:1.3rem .5rem;background:var(--card);border:1px solid var(--blush)}
+.pick:active,#go:active{transform:scale(.96)}
+.pick:focus-within{outline:2px solid var(--sage)}
+.pick svg{width:36px;height:36px;fill:none;stroke:var(--sage);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.pick input{position:absolute;opacity:0;width:1px;height:1px}
+#name{box-sizing:border-box;width:100%;margin-top:1rem;padding:.8rem 1rem;border-radius:99px;border:1px solid var(--blush);background:var(--card);color:var(--ink);text-align:center;font:italic 500 1.25rem "Cormorant Garamond",Georgia,serif;outline-color:var(--rose)}
+#list{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin:1.25rem 0}
+.tile{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--blush)}
+.tile img{width:100%;height:100%;object-fit:cover}
+.tile button{position:absolute;inset:0;width:100%;border:0;background:none;color:#fff;font:600 1rem system-ui;text-shadow:0 1px 4px #000}
+.tile .x{inset:4px 4px auto auto;width:30px;height:30px;border-radius:50%;background:#0008}
+.bar{position:absolute;left:0;bottom:0;height:6px;background:var(--rose);transition:width .2s}
+.done::after{content:"✓";position:absolute;right:6px;bottom:6px;width:28px;height:28px;line-height:28px;border-radius:50%;background:var(--sage);color:var(--on)}
+#go{width:100%;padding:1rem;border:0;background:var(--sage);color:var(--on)}
+.petal{position:fixed;top:-20px;width:12px;height:16px;border-radius:80% 0;pointer-events:none;animation:fall 2.8s ease-in forwards}
+@keyframes fall{to{transform:translate(40px,105vh) rotate(420deg)}}
+[hidden]{display:none!important}
+</style></head><body><main>
+<h1 id="title">Welcome</h1>
+<div class="rule"></div>
+<p id="msg" role="status">One moment…</p>
 <div id="app" hidden>
-  <label for="name">Your name or family name</label>
-  <input type="text" id="name" maxlength="80" autocomplete="name">
-  <button class="link" id="other">Someone else is using this phone</button>
-  <label class="pick">Choose up to 10 photos<input type="file" id="file" accept="image/*" multiple hidden></label>
-  <ul id="list"></ul>
-  <button class="go" id="go" disabled>Upload photos</button>
+  <div class="row">
+    <label class="pick"><svg viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg>Take a photo<input type="file" id="cam" accept="image/*" capture="environment"></label>
+    <label class="pick"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="9" r="1.5"/><path d="m4 18 5-5 4 4 3-3 4 4"/></svg>Choose photos<input type="file" id="lib" accept="image/*" multiple></label>
+  </div>
+  <input type="text" id="name" maxlength="80" autocomplete="name" placeholder="Your name (if you like)" aria-label="Your name, optional">
+  <div id="list"></div>
+  <button id="go" hidden></button>
 </div>
 </main>
 <script>
@@ -35,73 +51,81 @@ const t = new URLSearchParams(location.search).get("t") || "";
 const $ = id => document.getElementById(id);
 const store = { get: k => { try { return localStorage.getItem(k) } catch { return null } },
   set: (k, v) => { try { localStorage.setItem(k, v) } catch {} } };
-const uuid = () => crypto.randomUUID();
-let cid = store.get("cid") || uuid(), items = [], busy = false;
+let cid = store.get("cid") || crypto.randomUUID(), items = [], busy = false;
 store.set("cid", cid); $("name").value = store.get("name") || "";
+const say = s => $("msg").textContent = s;
 
+function el(tag, props) { return Object.assign(document.createElement(tag), props) }
 function render() {
   $("list").replaceChildren(...items.map(it => {
-    const li = document.createElement("li"), img = new Image(), d = document.createElement("div");
-    img.src = it.url; img.alt = ""; img.onerror = () => img.hidden = true;
-    d.textContent = it.file.name + " · " + it.status;
-    li.append(img, d);
-    if (!busy && it.state !== "done") {
-      const b = document.createElement("button");
-      b.textContent = it.state === "failed" ? "Retry" : "Remove";
-      b.onclick = () => { if (it.state === "failed") send([it]); else { items = items.filter(x => x !== it); render() } };
-      li.append(b);
+    const d = el("div", { className: "tile " + it.state });
+    const img = el("img", { src: it.url, alt: "Your photo" });
+    img.onerror = () => img.hidden = true;
+    d.append(img);
+    if (it.state === "sending") { const b = el("div", { className: "bar" }); b.style.width = it.pct + "%"; d.append(b) }
+    if (it.state === "failed") d.append(el("button", { textContent: "↻ Retry", onclick: () => !busy && send([it]) }));
+    if (it.state === "new" && !busy) {
+      const x = el("button", { className: "x", textContent: "×", onclick: () => { items = items.filter(i => i !== it); render() } });
+      x.setAttribute("aria-label", "Remove photo"); d.append(x);
     }
-    return li;
+    return d;
   }));
-  $("go").disabled = busy || !$("name").value.trim() || !items.some(i => i.state !== "done");
+  const left = items.filter(i => i.state !== "done").length;
+  $("go").hidden = !left; $("go").disabled = busy;
+  $("go").textContent = busy ? "Sending…" : left === 1 ? "Share this photo" : `Share ${left} photos`;
 }
 
 function upload(it, name) {
   return new Promise(done => {
     const x = new XMLHttpRequest();
     x.open("POST", API + "/upload?" + new URLSearchParams({ t, cid, pid: it.id, name, filename: it.file.name }));
-    x.upload.onprogress = e => { it.status = Math.round(e.loaded / e.total * 100) + "%"; render() };
+    x.upload.onprogress = e => { it.pct = e.loaded / e.total * 100; render() };
     x.onloadend = () => {
       let r = {}; try { r = JSON.parse(x.responseText) } catch {}
       it.state = x.status === 200 && r.ok ? "done" : "failed";
-      it.status = it.state === "done" ? "Uploaded" : r.error || "Failed. Check your signal and retry.";
-      render(); done();
+      it.error = r.error; render(); done();
     };
-    it.state = "sending"; it.status = "Uploading"; x.timeout = 180000; x.send(it.file);
+    it.state = "sending"; it.pct = 0; x.timeout = 180000; x.send(it.file);
   });
 }
 
 async function send(list) {
-  const name = $("name").value.trim();
-  if (!name) { $("msg").textContent = "Enter your name first."; return }
-  store.set("name", name); busy = true; $("msg").textContent = "Keep this page open while uploading."; render();
+  const name = $("name").value.trim(), before = store.get("name");
+  // A different name means a different person, so earlier photos keep their name
+  if (before && name !== before) { cid = crypto.randomUUID(); store.set("cid", cid) }
+  store.set("name", name); busy = true; say("Keep this page open for a moment."); render();
   const queue = [...list];
-  const worker = async () => { while (queue.length) await upload(queue.shift(), name) };
+  const worker = async () => { while (queue.length) await upload(queue.shift(), name || "Guest") };
   await Promise.all([worker(), worker()]);
-  busy = false;
-  const failed = items.filter(i => i.state === "failed").length;
-  $("msg").textContent = failed ? failed + " didn’t upload. Tap Retry." : "Thanks! Your photos have been added. You can choose more.";
-  render();
+  busy = false; render();
+  const bad = items.find(i => i.state === "failed");
+  if (bad) return say(bad.error || "Some didn’t make it. Tap to retry.");
+  say("Thank you! We can’t wait to see them. 💕");
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+    for (let i = 0; i < 24; i++) {
+      const p = el("i", { className: "petal" });
+      p.style.cssText = `left:${Math.random() * 95}%;animation-delay:${Math.random()}s;background:var(${i % 3 ? "--rose" : "--sage"})`;
+      p.onanimationend = () => p.remove(); document.body.append(p);
+    }
 }
 
-$("file").onchange = e => {
+function add(e) {
+  const files = [...e.target.files]; e.target.value = "";
   if (busy) return;
   items = items.filter(i => i.state !== "done");
-  const files = [...e.target.files], room = 10 - items.length;
-  const fit = files.filter(f => f.size <= 20 * 1024 * 1024);
-  items.push(...fit.slice(0, room).map(file => ({ file, id: uuid(), url: URL.createObjectURL(file), state: "new", status: "Ready" })));
-  $("msg").textContent = fit.length < files.length ? "Photos over 20 MB were skipped." : fit.length > room ? "Only 10 at a time. Add the rest next." : "";
-  e.target.value = ""; render();
-};
-$("name").oninput = render;
-$("other").onclick = () => { if (busy) return; cid = uuid(); store.set("cid", cid); store.set("name", ""); $("name").value = ""; items = []; render(); $("name").focus() };
+  const fit = files.filter(f => f.size <= 20 * 1024 * 1024), room = 10 - items.length;
+  items.push(...fit.slice(0, room).map(file => ({ file, id: crypto.randomUUID(), url: URL.createObjectURL(file), state: "new" })));
+  say(fit.length < files.length ? "A photo over 20 MB was skipped." : fit.length > room ? "Ten at a time. Add the rest next!" : "Looking good!");
+  render();
+}
+$("cam").onchange = $("lib").onchange = add;
 $("go").onclick = () => send(items.filter(i => i.state !== "done"));
 onbeforeunload = e => { if (busy) e.preventDefault() };
 
 fetch(API + "/event?t=" + encodeURIComponent(t)).then(r => r.json()).then(d => {
   if (d.error) throw d.error;
   $("title").textContent = d.name;
-  $("msg").textContent = d.open ? "Add your photos to our collection. Only we can see them." : "Uploads are closed.";
+  say(d.open ? "We’re so glad you’re here! Share the day as you saw it." : "Photo sharing is closed. Thank you for celebrating with us!");
   $("app").hidden = !d.open;
-}).catch(e => $("msg").textContent = typeof e === "string" ? e : "Couldn’t connect. Reload to try again.");
+}).catch(e => say(typeof e === "string" ? e : "Couldn’t connect. Please reload."));
 </script></body></html>
