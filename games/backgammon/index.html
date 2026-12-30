@@ -150,4 +150,6 @@ $('theme').onchange=e=>{g.theme=+e.target.value;draw()};
 try{g=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 g&&g.b?draw():start();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-</script></body></html>
+</script>
+<script src="../new-game.js"></script>
+</body></html>

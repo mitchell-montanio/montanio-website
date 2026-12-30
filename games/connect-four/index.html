@@ -89,4 +89,6 @@ $('new').onclick=()=>$('sure').hidden=false;$('no').onclick=()=>$('sure').hidden
 $('yes').onclick=()=>{$('sure').hidden=true;hist=[];sel=null;g=fresh();draw();scrollTo(0,0)};
 try{g=JSON.parse(localStorage.getItem(KEY))}catch(e){}g=g||fresh();draw();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-</script></body></html>
+</script>
+<script src="../new-game.js"></script>
+</body></html>

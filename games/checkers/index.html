@@ -99,4 +99,6 @@ addEventListener('pointerup',drop);addEventListener('pointercancel',drop);
 $('b').addEventListener('click',e=>{if(dragged&&e.isTrusted){dragged=false;e.stopPropagation()}},true);
 try{g=JSON.parse(localStorage.getItem(KEY))}catch(e){}g=g||fresh();draw();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-</script></body></html>
+</script>
+<script src="../new-game.js"></script>
+</body></html>
