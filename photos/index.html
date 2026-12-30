@@ -103,7 +103,7 @@ async function send(list) {
   busy = false; render();
   const bad = items.find(i => i.state === "failed");
   if (bad) return say(bad.error || "Some didn’t make it. Tap to retry.");
-  say("Thank you! We can’t wait to see them. 💕");
+  say("Thank you! We can’t wait to see them. 💕\nUpload more photos if you have them!");
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
     for (let i = 0; i < 24; i++) {
       const p = el("i", { className: "petal" });
