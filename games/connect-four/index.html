@@ -1,0 +1,92 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#173f4f"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.json"><title>Connect Four</title>
+<style>*{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+body{background:#173f4f;color:#eef3ee;font:17px -apple-system,system-ui,sans-serif;text-align:center;touch-action:manipulation;padding:calc(env(safe-area-inset-top) + 10px) 6px env(safe-area-inset-bottom)}
+main{max-width:440px;margin:auto}button{font:inherit;color:inherit;background:none;border:1px solid #fff6;border-radius:8px;padding:8px 12px}
+#msg{margin:10px;min-height:24px}#b{display:grid;grid-template-columns:repeat(8,1fr);border:4px solid #8a5a2b}
+#b button{aspect-ratio:1;min-width:0;border:0;border-radius:0;padding:0;background:#e6d5b0;display:grid;place-items:center;overflow:hidden}
+#b .d{background:#2f6b45}#b .s{box-shadow:inset 0 0 0 4px #ffd94a}#b .to{box-shadow:inset 0 0 0 4px #5ad1ff}
+.m{position:fixed;inset:0;background:#000b;display:grid;place-content:center;gap:20px;padding:20px}.m[hidden]{display:none}#b{touch-action:none}.ghost{position:fixed!important;transform:translate(-50%,-70%) scale(1.25);pointer-events:none;z-index:20;display:grid;place-items:center;line-height:1}
+.win{position:fixed;inset:0;z-index:8;display:grid;place-items:center;background:#0008}.win canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.win button{position:relative;background:linear-gradient(#ffe277,#e8a317);color:#3a2400;border:4px solid #fff6c9;border-radius:22px;padding:22px 30px;font-size:30px;font-weight:800;box-shadow:0 0 40px #ffd94a;animation:pop .6s ease-out,glow 1.4s .6s ease-in-out infinite alternate}
+.win b{display:block;font-size:72px}.win small{display:block;font-size:14px;font-weight:500}
+@keyframes pop{0%{transform:scale(0) rotate(-20deg)}70%{transform:scale(1.15) rotate(4deg)}}@keyframes glow{to{transform:scale(1.05);box-shadow:0 0 70px #ffd94a}}
+#msg span{display:inline-block;padding:6px 18px;border-radius:20px;font-weight:700}#msg .r{background:#e03b3b;color:#fff}#msg .y{background:#f7ce33;color:#2b2100}
+#wrap{position:relative;margin-top:14vw;background:#102c3a;border-radius:8px}@media(min-width:440px){#wrap{margin-top:62px}}
+#b{position:relative;z-index:2;grid-template-columns:repeat(7,1fr);gap:0;border:0}
+#b button{background:radial-gradient(circle closest-side,transparent 80%,#0b2545 82%,#1f5fb8 90%);overflow:visible}
+#b .w{background:radial-gradient(circle closest-side,transparent 68%,#fff 70%,#fff 86%,#1f5fb8 90%)}
+.disc,#next{position:absolute;width:14.2857%;height:16.6667%;pointer-events:none}.disc{z-index:1}#next{top:-16.6667%;left:42.857%;transition:left .15s}
+.disc::after,#next::after{content:"";position:absolute;inset:6%;border-radius:50%;box-shadow:inset 0 0 0 5px #0002,inset 0 -4px 6px #0005}
+.r::after{background:#e03b3b}.y::after{background:#f7ce33}</style></head><body><main><h2>Connect Four</h2><div id="msg"></div><div id="b"></div>
+<p style="margin:12px"><button id="undo">Undo</button></p>
+<details style="margin-top:70px"><summary style="display:inline-block;border:1px solid #fff6;border-radius:8px;padding:8px 12px">How to play</summary><p style="margin-top:10px;text-align:left;line-height:1.5">Red goes first. Take turns dropping a disc: tap a column, or slide your finger across the board and let go. The first to line up four in a row, across, up or diagonally, wins. Pass the phone after each turn; Undo takes a move back.</p></details>
+<button id="new" style="margin:60px 0 30px;font-size:14px;opacity:.7">New game</button></main>
+<div id="sure" class="m" hidden><b>Are you sure? This game will be lost.</b><button id="no" style="background:#eef3ee;color:#16181d">Keep playing</button><button id="yes">Yes, start a new game</button></div>
+<div id="promo" class="m" hidden></div><script>
+const $=i=>document.getElementById(i),KEY='connect-four';let g,sel=null,hist=[];
+// ---- Winner celebration ----
+let fx=null;
+function celebrate(name){
+ if(!name){if(fx){fx.remove();fx=null}return}
+ if(fx)return;
+ const box=fx=document.createElement('div');box.className='win';
+ box.innerHTML=`<canvas></canvas><button><b>🏆</b>${name} wins!<small>Champion! Tap to close</small></button>`;
+ document.body.append(box);
+ box.lastChild.onclick=()=>box.style.display='none';
+ const cv=box.firstChild,x=cv.getContext('2d'),W=cv.width=innerWidth,H=cv.height=innerHeight;
+ const rnd=n=>Math.random()*n,bit=(px,py,vx,vy,life)=>({x:px,y:py,vx,vy,life,h:rnd(360),r:rnd(6.3)});
+ let a=[],last=0;
+ (function frame(ms=0){
+  if(fx!==box||box.style.display=='none')return;
+  if(a.length<500)for(let i=0;i<3;i++)a.push(bit(rnd(W),-10,rnd(2)-1,2+rnd(2),400));
+  if(ms-last>500){last=ms;const px=W*(.15+rnd(.7)),py=H*(.1+rnd(.35));for(let i=0;i<40;i++){const t=rnd(6.3),v=1+rnd(4);a.push(bit(px,py,Math.cos(t)*v,Math.sin(t)*v,60))}}
+  x.clearRect(0,0,W,H);
+  a=a.filter(p=>p.life-->0&&p.y<H);
+  for(const p of a){p.x+=p.vx;p.y+=p.vy;if(p.life<60)p.vy+=.06;p.r+=.15;
+   x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=`hsl(${p.h},95%,62%)`;x.fillRect(-4,-2,8,5);x.restore()}
+  requestAnimationFrame(frame);
+ })();
+}
+
+const fresh=()=>({b:Array(42).fill(''),t:'r',last:-1});
+function line(b){for(let i=0;i<42;i++)for(const[dx,dy]of[[1,0],[0,1],[1,1],[-1,1]]){
+ const c=[0,1,2,3].map(k=>{const x=i%7+dx*k,y=(i/7|0)+dy*k;return x>=0&&x<7&&y<6?y*7+x:-1});
+ if(b[i]&&c.every(j=>j>=0&&b[j]==b[i]))return c}return null}
+const wrap=document.createElement('div');wrap.id='wrap';$('b').before(wrap);wrap.append($('b'));
+const nxt=document.createElement('div');nxt.id='next';wrap.append(nxt);
+const discs=[];let busy=false,loaded=false;
+const cells=[...Array(42)].map((_,i)=>{const e=document.createElement('button');e.onclick=ev=>{if(!ev.detail)drop(i%7)};$('b').append(e);return e});
+// The waiting disc follows your mouse or finger; release to drop.
+const colAt=e=>{const r=$('b').getBoundingClientRect();return Math.max(0,Math.min(6,(e.clientX-r.left)/r.width*7|0))};
+const aim=e=>{nxt.style.left=colAt(e)*100/7+'%'};
+let pressed=false;
+wrap.style.touchAction='none';
+wrap.addEventListener('pointerdown',e=>{pressed=true;aim(e)});
+wrap.addEventListener('pointermove',aim);
+addEventListener('pointerup',e=>{if(!pressed)return;pressed=false;
+ const r=wrap.getBoundingClientRect();
+ if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top-r.height/6&&e.clientY<=r.bottom)drop(colAt(e))});
+addEventListener('pointercancel',()=>pressed=false);
+function drop(col){if(busy||line(g.b))return;for(let y=5;y>=0;y--){const i=y*7+col;if(!g.b[i]){const b=[...g.b];b[i]=g.t;return play({b,t:g.t=='r'?'y':'r',last:i})}}}
+function draw(){const win=line(g.b),name=c=>c=='r'?'Red':'Yellow',w=win&&name(g.b[win[0]]),full=g.b.every(Boolean);let fall=null;
+ g.b.forEach((q,i)=>{
+  if(discs[i]&&discs[i].dataset.q!=q){discs[i].remove();discs[i]=null}
+  if(q&&!discs[i]){const d=discs[i]=document.createElement('div'),y=i/7|0;d.className='disc '+q;d.dataset.q=q;
+   d.style.left=(i%7)*100/7+'%';d.style.top=y*100/6+'%';wrap.append(d);
+   if(loaded&&i==g.last)fall=d.animate([{transform:`translateY(${-(y+1)*100}%)`,easing:'ease-in'},{transform:'none',offset:.8,easing:'ease-out'},{transform:'translateY(-18%)',offset:.9,easing:'ease-in'},{transform:'none'}],300+y*80)}
+  cells[i].className=win?.includes(i)?'w':'';cells[i].setAttribute('aria-label','Column '+(i%7+1)+' '+(q?name(q):'empty'))});
+ if(g.last>=0)nxt.style.left=(g.last%7)*100/7+'%';else nxt.style.left=300/7+'%';
+ const after=()=>{busy=false;nxt.className=g.t;nxt.hidden=!!(win||full);
+  $('msg').innerHTML=w?`<span class="${g.b[win[0]]}">${w} wins! 🎉</span>`:full?'<span>Draw: the board is full</span>':`<span class="${g.t}">${name(g.t)}’s turn</span>`;
+  celebrate(w)};
+ if(fall){busy=true;nxt.hidden=true;fall.onfinish=after}else after();
+ loaded=true;save()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(g))}catch(e){}}
+function play(n){hist.push(g);g=n;sel=null;draw()}
+$('undo').onclick=()=>{if(hist.length){g=hist.pop();sel=null;$('promo').hidden=true;draw()}};
+$('new').onclick=()=>$('sure').hidden=false;$('no').onclick=()=>$('sure').hidden=true;
+$('yes').onclick=()=>{$('sure').hidden=true;hist=[];sel=null;g=fresh();draw();scrollTo(0,0)};
+try{g=JSON.parse(localStorage.getItem(KEY))}catch(e){}g=g||fresh();draw();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
