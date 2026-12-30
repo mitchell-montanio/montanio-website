@@ -1,0 +1,15 @@
+#!/bin/sh
+cd "$(git rev-parse --show-toplevel)" || exit 1
+
+# Find a Python that actually runs (Windows may have a placeholder "python")
+for py in python3 python py; do
+    "$py" -c "" >/dev/null 2>&1 && break
+done
+
+out=$("$py" add_favicon.py) || { echo "add_favicon.py failed"; exit 1; }
+[ -n "$out" ] && echo "$out"
+
+if echo "$out" | grep -q "^updated:"; then
+    echo "Favicon links were fixed. Stage those pages, then commit again."
+    exit 1
+fi

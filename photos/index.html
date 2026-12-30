@@ -30,17 +30,11 @@ p{margin:.5rem 0 1.5rem}
 #go{width:100%;padding:1rem;border:0;background:var(--sage);color:var(--on)}
 .petal{position:fixed;top:-20px;width:12px;height:16px;border-radius:80% 0;pointer-events:none;animation:fall 2.8s ease-in forwards}
 @keyframes fall{to{transform:translate(40px,105vh) rotate(420deg)}}
-.snaps{display:flex;justify-content:center;margin-bottom:1.25rem}
-.snaps i{font-style:normal;font-size:2.2rem;width:4.6rem;padding:.7rem 0 1.5rem;background:var(--card);border-radius:4px;box-shadow:0 4px 14px #0002;margin:0 -.3rem;animation:deal .6s backwards}
-.snaps i:nth-child(1){rotate:-9deg}.snaps i:nth-child(2){rotate:2deg;translate:0 -8px;animation-delay:.12s;z-index:1}.snaps i:nth-child(3){rotate:10deg;animation-delay:.24s}
-@keyframes deal{from{opacity:0;transform:translateY(-30px)}}
-@media(prefers-reduced-motion:reduce){.snaps i{animation:none}}
 [hidden]{display:none!important}
 </style>    <link rel="icon" href="/favicon.ico" sizes="48x48">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 </head><body><main>
-<div class="snaps" aria-hidden="true"><i>🥂</i><i>💃</i><i>💐</i></div>
 <h1>Wedding Photos</h1>
 <div class="rule"></div>
 <p id="msg" role="status">One moment…</p>
