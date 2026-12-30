@@ -31,6 +31,9 @@ p{margin:.5rem 0 1.5rem}
 .petal{position:fixed;top:-20px;width:12px;height:16px;border-radius:80% 0;pointer-events:none;animation:fall 2.8s ease-in forwards}
 @keyframes fall{to{transform:translate(40px,105vh) rotate(420deg)}}
 [hidden]{display:none!important}
+figure{margin:0}
+.note{margin:.35rem 0 0;font-size:.85rem;line-height:1.3}
+.sending img{opacity:.5}
 </style>    <link rel="icon" href="/images/favicon.ico" sizes="48x48">
     <link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
@@ -71,7 +74,15 @@ function render() {
       const x = el("button", { className: "x", textContent: "×", onclick: () => { items = items.filter(i => i !== it); render() } });
       x.setAttribute("aria-label", "Remove photo"); d.append(x);
     }
-    return d;
+    const note = el("p", { className: "note", textContent: {
+      new: "Not sent yet",
+      sending: it.pct < 100 ? `Sending ${Math.floor(it.pct || 0)}%` : "Processing…",
+      done: "Sent ✓",
+      failed: "Didn’t send"
+    }[it.state] });
+    const f = el("figure", {});
+    f.append(d, note);
+    return f;
   }));
   const left = items.filter(i => i.state !== "done").length;
   $("go").hidden = !left; $("go").disabled = busy;
@@ -103,8 +114,7 @@ async function send(list) {
   busy = false; render();
   const bad = items.find(i => i.state === "failed");
   if (bad) return say(bad.error || "Some didn’t make it. Tap to retry.");
-  say("Thank you! We can’t wait to see them. 💕")
-  say("Upload more photos if you have them!");
+  say("Thank you! We can’t wait to see them. 💕 Upload more if you have them!");
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
     for (let i = 0; i < 24; i++) {
       const p = el("i", { className: "petal" });
