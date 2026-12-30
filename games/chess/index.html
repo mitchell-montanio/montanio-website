@@ -1,0 +1,121 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#173f4f"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.json"><title>Chess</title>
+<style>*{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+body{background:#173f4f;color:#eef3ee;font:17px -apple-system,system-ui,sans-serif;text-align:center;touch-action:manipulation;padding:calc(env(safe-area-inset-top) + 10px) 6px env(safe-area-inset-bottom)}
+main{max-width:440px;margin:auto}button{font:inherit;color:inherit;background:none;border:1px solid #fff6;border-radius:8px;padding:8px 12px}
+#msg{margin:10px;min-height:24px}#b{display:grid;grid-template-columns:repeat(8,1fr);border:4px solid #8a5a2b}
+#b button{aspect-ratio:1;min-width:0;border:0;border-radius:0;padding:0;background:#e6d5b0;display:grid;place-items:center;overflow:hidden}
+#b .d{background:#2f6b45}#b .s{box-shadow:inset 0 0 0 4px #ffd94a}#b .to{box-shadow:inset 0 0 0 4px #5ad1ff}
+.m{position:fixed;inset:0;background:#000b;display:grid;place-content:center;gap:20px;padding:20px}.m[hidden]{display:none}#b span{font-size:min(10vw,42px);line-height:1}.W{color:#fff;text-shadow:0 0 2px #000,0 0 2px #000,0 2px 3px #000}.K{color:#111;text-shadow:0 0 2px #fff}#b{touch-action:none}.ghost{position:fixed!important;transform:translate(-50%,-70%) scale(1.25);pointer-events:none;z-index:20;display:grid;place-items:center;line-height:1}
+.win{position:fixed;inset:0;z-index:8;display:grid;place-items:center;background:#0008}.win canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.win button{position:relative;background:linear-gradient(#ffe277,#e8a317);color:#3a2400;border:4px solid #fff6c9;border-radius:22px;padding:22px 30px;font-size:30px;font-weight:800;box-shadow:0 0 40px #ffd94a;animation:pop .6s ease-out,glow 1.4s .6s ease-in-out infinite alternate}
+.win b{display:block;font-size:72px}.win small{display:block;font-size:14px;font-weight:500}
+@keyframes pop{0%{transform:scale(0) rotate(-20deg)}70%{transform:scale(1.15) rotate(4deg)}}@keyframes glow{to{transform:scale(1.05);box-shadow:0 0 70px #ffd94a}}
+</style></head><body><main><h2>Chess</h2><div id="msg"></div><div id="b"></div>
+<p style="margin:12px"><button id="undo">Undo</button></p>
+<details style="margin-top:70px"><summary style="display:inline-block;border:1px solid #fff6;border-radius:8px;padding:8px 12px">How to play</summary><p style="margin-top:10px;text-align:left;line-height:1.5">White moves first. Tap a piece to see its moves in blue, then tap one. To castle, move the king two squares. Checkmate the other king to win. Pass the phone after each move; Undo takes moves back.</p></details>
+<button id="new" style="margin:60px 0 30px;font-size:14px;opacity:.7">New game</button></main>
+<div id="sure" class="m" hidden><b>Are you sure? This game will be lost.</b><button id="no" style="background:#eef3ee;color:#16181d">Keep playing</button><button id="yes">Yes, start a new game</button></div>
+<div id="promo" class="m" hidden></div><script>
+const $=i=>document.getElementById(i),KEY='chess';let g,sel=null,hist=[];
+// uppercase = White, lowercase = Black
+const fresh=()=>({b:[...'rnbqkbnr'+'p'.repeat(8)+' '.repeat(32)+'P'.repeat(8)+'RNBQKBNR'],w:true,c:'KQkq',ep:-1,half:0});
+const white=q=>q!=' '&&q==q.toUpperCase(),own=(q,w)=>q!=' '&&white(q)==w;
+const L=[[2,1],[2,-1],[-2,1],[-2,-1],[1,2],[1,-2],[-1,2],[-1,-2]],D=[[1,1],[1,-1],[-1,1],[-1,-1]],O=[[1,0],[-1,0],[0,1],[0,-1]];
+const at=(b,x,y)=>x<0||x>7||y<0||y>7?null:b[y*8+x];
+function attacked(b,i,w){ // is square i attacked by side w?
+ const x=i%8,y=i>>3,is=(u,v,set)=>{const q=at(b,u,v);return q&&own(q,w)&&set.includes(q.toLowerCase())};
+ if([-1,1].some(d=>is(x+d,y+(w?1:-1),'p')))return true;
+ if(L.some(([a,c])=>is(x+a,y+c,'n'))||[...D,...O].some(([a,c])=>is(x+a,y+c,'k')))return true;
+ return [[D,'bq'],[O,'rq']].some(([ds,set])=>ds.some(([a,c])=>{let u=x+a,v=y+c;while(at(b,u,v)==' '){u+=a;v+=c}return is(u,v,set)}))}
+function pseudo(s){const out=[],b=s.b,w=s.w;
+ b.forEach((q,i)=>{if(!own(q,w))return;const x=i%8,y=i>>3,k=q.toLowerCase(),add=(t,o)=>out.push({f:i,t,...o});
+  if(k=='p'){const d=w?-1:1;
+   if(at(b,x,y+d)==' '){add((y+d)*8+x);if(y==(w?6:1)&&at(b,x,y+2*d)==' ')add((y+2*d)*8+x,{two:true})}
+   for(const a of[-1,1]){const v=at(b,x+a,y+d),t=(y+d)*8+x+a;if(v===null)continue;if(own(v,!w))add(t);else if(t==s.ep)add(t,{ep:true})}
+   return}
+  const dirs=k=='n'?L:k=='b'?D:k=='r'?O:[...D,...O];
+  for(const[a,c]of dirs){let u=x+a,v=y+c;while(true){const z=at(b,u,v);if(z===null||own(z,w))break;add(v*8+u);if(z!=' '||k=='n'||k=='k')break;u+=a;v+=c}}
+  if(k=='k'&&i==(w?60:4)&&!attacked(b,i,!w)){
+   const[K,Q]=w?['K','Q']:['k','q'],R=w?'R':'r';
+   if(s.c.includes(K)&&b[i+1]==' '&&b[i+2]==' '&&b[i+3]==R&&!attacked(b,i+1,!w))add(i+2,{rook:[i+3,i+1]});
+   if(s.c.includes(Q)&&b[i-1]==' '&&b[i-2]==' '&&b[i-3]==' '&&b[i-4]==R&&!attacked(b,i-1,!w))add(i-2,{rook:[i-4,i-1]})}});
+ return out}
+function next(s,m,p){const b=[...s.b],q=b[m.f],cap=b[m.t]!=' '||m.ep;b[m.t]=p?(s.w?p.toUpperCase():p):q;b[m.f]=' ';
+ if(m.ep)b[m.t+(s.w?8:-8)]=' ';if(m.rook){b[m.rook[1]]=b[m.rook[0]];b[m.rook[0]]=' '}
+ let c=s.c;for(const[sq,r]of[[60,'KQ'],[63,'K'],[56,'Q'],[4,'kq'],[7,'k'],[0,'q']])if(m.f==sq||m.t==sq)c=c.replace(new RegExp('['+r+']','g'),'');
+ return{b,c,w:!s.w,ep:m.two?(m.f+m.t)/2:-1,half:cap||q.toLowerCase()=='p'?0:s.half+1}}
+const inCheck=(s,w)=>attacked(s.b,s.b.indexOf(w?'K':'k'),!w);
+const moves=s=>pseudo(s).filter(m=>!inCheck(next(s,m),s.w));
+const G={k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
+function choose(m){const q=g.b[m.f];
+ if(q.toLowerCase()!='p'||(m.t>7&&m.t<56))return play(next(g,m));
+ const P=$('promo');P.innerHTML='<b>Promote to</b>';P.hidden=false;
+ for(const[k,name]of[['q','Queen'],['r','Rook'],['b','Bishop'],['n','Knight']]){const e=document.createElement('button');e.textContent=name;e.onclick=()=>{P.hidden=true;play(next(g,m,k))};P.append(e)}}
+function draw(){const ms=moves(g),rest=g.b.filter(q=>q!=' '&&q.toLowerCase()!='k');$('b').innerHTML='';
+ g.b.forEach((q,i)=>{const e=document.createElement('button'),to=ms.find(m=>m.f==sel&&m.t==i);
+  e.className=((i%8+(i>>3))%2?'d':'')+(sel==i?' s':'')+(to?' to':'');
+  if(q!=' '){const c=document.createElement('span');c.className=white(q)?'W':'K';c.textContent=G[q.toLowerCase()]+'\uFE0E';e.append(c)}
+  e.onclick=()=>{if(to)return choose(to);sel=ms.some(m=>m.f==i)?i:null;draw()};$('b').append(e)});
+ const me=g.w?'White':'Black',chk=inCheck(g,g.w),dead=!rest.length||(rest.length==1&&'bn'.includes(rest[0].toLowerCase()));
+ $('msg').textContent=!ms.length?(chk?'Checkmate! '+(g.w?'Black':'White')+' wins 🎉':'Stalemate: draw'):dead||g.half>=100?'Draw':me+"'s turn"+(chk?' (check!)':'');celebrate(!ms.length&&chk?(g.w?'Black':'White'):null);save()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(g))}catch(e){}}
+function play(n){hist.push(g);g=n;sel=null;draw()}
+$('undo').onclick=()=>{if(hist.length){g=hist.pop();sel=null;$('promo').hidden=true;draw()}};
+$('new').onclick=()=>$('sure').hidden=false;$('no').onclick=()=>$('sure').hidden=true;
+$('yes').onclick=()=>{$('sure').hidden=true;hist=[];sel=null;g=fresh();draw();scrollTo(0,0)};
+// ---- Winner celebration ----
+let fx=null;
+function celebrate(name){
+ if(!name){if(fx){fx.remove();fx=null}return}
+ if(fx)return;
+ const box=fx=document.createElement('div');box.className='win';
+ box.innerHTML=`<canvas></canvas><button><b>🏆</b>${name} wins!<small>Champion! Tap to close</small></button>`;
+ document.body.append(box);
+ box.lastChild.onclick=()=>box.style.display='none';
+ const cv=box.firstChild,x=cv.getContext('2d'),W=cv.width=innerWidth,H=cv.height=innerHeight;
+ const rnd=n=>Math.random()*n,bit=(px,py,vx,vy,life)=>({x:px,y:py,vx,vy,life,h:rnd(360),r:rnd(6.3)});
+ let a=[],last=0;
+ (function frame(ms=0){
+  if(fx!==box||box.style.display=='none')return;
+  if(a.length<500)for(let i=0;i<3;i++)a.push(bit(rnd(W),-10,rnd(2)-1,2+rnd(2),400));
+  if(ms-last>500){last=ms;const px=W*(.15+rnd(.7)),py=H*(.1+rnd(.35));for(let i=0;i<40;i++){const t=rnd(6.3),v=1+rnd(4);a.push(bit(px,py,Math.cos(t)*v,Math.sin(t)*v,60))}}
+  x.clearRect(0,0,W,H);
+  a=a.filter(p=>p.life-->0&&p.y<H);
+  for(const p of a){p.x+=p.vx;p.y+=p.vy;if(p.life<60)p.vy+=.06;p.r+=.15;
+   x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=`hsl(${p.h},95%,62%)`;x.fillRect(-4,-2,8,5);x.restore()}
+  requestAnimationFrame(frame);
+ })();
+}
+// ---- Drag and drop (tapping still works) ----
+let drag=null,dragged=false;
+$('b').addEventListener('pointerdown',e=>{
+ dragged=false;const sq=e.target.closest('#b>button');
+ if(sq&&sq.firstChild)drag={i:[...$('b').children].indexOf(sq),x:e.clientX,y:e.clientY,el:sq.firstChild,ghost:null};
+});
+addEventListener('pointermove',e=>{
+ if(!drag)return;
+ if(!drag.ghost){
+  if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return;
+  dragged=true;const r=drag.el.getBoundingClientRect(),c=drag.el.cloneNode(true);
+  c.className+=' ghost';c.style.width=r.width+'px';c.style.height=r.height+'px';
+  c.style.fontSize=getComputedStyle(drag.el).fontSize;
+  document.body.append(c);drag.ghost=c;drag.el.style.opacity=.25;
+ }
+ drag.ghost.style.left=e.clientX+'px';drag.ghost.style.top=e.clientY+'px';
+});
+function drop(e){
+ const d=drag;drag=null;if(!d||!d.ghost)return;
+ d.ghost.remove();d.el.style.opacity='';
+ const sq=e.type=='pointerup'&&document.elementFromPoint(e.clientX,e.clientY)?.closest('#b>button');
+ if(!sq)return;
+ const t=[...$('b').children].indexOf(sq);if(t==d.i)return;
+ sel=null;draw();$('b').children[d.i].click();
+ const before=g;$('b').children[t].click();
+ if(g===before&&$('promo').hidden){sel=null;draw()}
+}
+addEventListener('pointerup',drop);addEventListener('pointercancel',drop);
+$('b').addEventListener('click',e=>{if(dragged&&e.isTrusted){dragged=false;e.stopPropagation()}},true);
+try{g=JSON.parse(localStorage.getItem(KEY))}catch(e){}g=g||fresh();draw();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>

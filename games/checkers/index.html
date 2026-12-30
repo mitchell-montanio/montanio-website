@@ -1,0 +1,102 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#173f4f"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.json"><title>Checkers</title>
+<style>*{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+body{background:#173f4f;color:#eef3ee;font:17px -apple-system,system-ui,sans-serif;text-align:center;touch-action:manipulation;padding:calc(env(safe-area-inset-top) + 10px) 6px env(safe-area-inset-bottom)}
+main{max-width:440px;margin:auto}button{font:inherit;color:inherit;background:none;border:1px solid #fff6;border-radius:8px;padding:8px 12px}
+#msg{margin:10px;min-height:24px}#b{display:grid;grid-template-columns:repeat(8,1fr);border:4px solid #8a5a2b}
+#b button{aspect-ratio:1;min-width:0;border:0;border-radius:0;padding:0;background:#e6d5b0;display:grid;place-items:center;overflow:hidden}
+#b .d{background:#2f6b45}#b .s{box-shadow:inset 0 0 0 4px #ffd94a}#b .to{box-shadow:inset 0 0 0 4px #5ad1ff}
+.m{position:fixed;inset:0;background:#000b;display:grid;place-content:center;gap:20px;padding:20px}.m[hidden]{display:none}.pc{width:82%;aspect-ratio:1;border-radius:50%;border:3px solid #0004;box-shadow:0 3px 4px #0008,inset 0 0 0 4px #fff3;display:grid;place-items:center;color:#ffd94a;font-size:24px}.pc.r{background:#c4232f}.pc.b{background:#111}#b{touch-action:none}.ghost{position:fixed!important;transform:translate(-50%,-70%) scale(1.25);pointer-events:none;z-index:20;display:grid;place-items:center;line-height:1}
+.win{position:fixed;inset:0;z-index:8;display:grid;place-items:center;background:#0008}.win canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.win button{position:relative;background:linear-gradient(#ffe277,#e8a317);color:#3a2400;border:4px solid #fff6c9;border-radius:22px;padding:22px 30px;font-size:30px;font-weight:800;box-shadow:0 0 40px #ffd94a;animation:pop .6s ease-out,glow 1.4s .6s ease-in-out infinite alternate}
+.win b{display:block;font-size:72px}.win small{display:block;font-size:14px;font-weight:500}
+@keyframes pop{0%{transform:scale(0) rotate(-20deg)}70%{transform:scale(1.15) rotate(4deg)}}@keyframes glow{to{transform:scale(1.05);box-shadow:0 0 70px #ffd94a}}
+</style></head><body><main><h2>Checkers</h2><div id="msg"></div><div id="b"></div>
+<p style="margin:12px"><button id="undo">Undo</button></p>
+<details style="margin-top:70px"><summary style="display:inline-block;border:1px solid #fff6;border-radius:8px;padding:8px 12px">How to play</summary><p style="margin-top:10px;text-align:left;line-height:1.5">Black moves first. Pieces move diagonally forward one square. Jump an opposing piece to capture it. If you can jump you must, and keep jumping with the same piece while you can. Reach the far row to become a king, which moves both ways. Win by leaving your opponent with no moves. Tap a piece, then a blue square.</p></details>
+<button id="new" style="margin:60px 0 30px;font-size:14px;opacity:.7">New game</button></main>
+<div id="sure" class="m" hidden><b>Are you sure? This game will be lost.</b><button id="no" style="background:#eef3ee;color:#16181d">Keep playing</button><button id="yes">Yes, start a new game</button></div>
+<div id="promo" class="m" hidden></div><script>
+const $=i=>document.getElementById(i),KEY='checkers';let g,sel=null,hist=[];
+// pieces: r/b = men, R/B = kings. Black starts.
+const fresh=()=>({t:'b',chain:null,b:[...Array(64)].map((_,i)=>{const y=i>>3;return (i%8+y)%2==0?'':y<3?'b':y>4?'r':''})});
+function from(s,i){const q=s.b[i],out=[],x=i%8,y=i>>3;
+ for(const dy of q=='b'?[1]:q=='r'?[-1]:[1,-1])for(const dx of[-1,1])for(const k of[1,2]){
+  const u=x+dx*k,v=y+dy*k;if(u<0||u>7||v<0||v>7||s.b[v*8+u])continue;
+  const mid=(y+dy)*8+x+dx;
+  if(k==1)out.push({f:i,t:v*8+u});else if(s.b[mid]&&s.b[mid].toLowerCase()!=s.t)out.push({f:i,t:v*8+u,x:mid})}
+ return out}
+function moves(s){
+ const all=s.b.flatMap((q,i)=>q.toLowerCase()==s.t&&(s.chain===null||s.chain==i)?from(s,i):[]);
+ const jumps=all.filter(m=>m.x!==undefined);return jumps.length||s.chain!==null?jumps:all}
+function move(m){const n={t:g.t,chain:null,b:[...g.b]};let q=n.b[m.f];n.b[m.f]='';
+ const crown=(q=='b'&&m.t>55)||(q=='r'&&m.t<8);n.b[m.t]=crown?q.toUpperCase():q;
+ if(m.x!==undefined){n.b[m.x]='';if(!crown&&from(n,m.t).some(j=>j.x!==undefined))n.chain=m.t}
+ if(n.chain===null)n.t=g.t=='b'?'r':'b';play(n)}
+function draw(){const ms=moves(g);if(g.chain!==null)sel=g.chain;$('b').innerHTML='';
+ g.b.forEach((q,i)=>{const e=document.createElement('button'),to=ms.find(m=>m.f==sel&&m.t==i);
+  e.className=((i%8+(i>>3))%2?'':'d')+(sel==i?' s':'')+(to?' to':'');
+  if(q){const c=document.createElement('span');c.className='pc '+q.toLowerCase();c.textContent=q==q.toUpperCase()?'♛\uFE0E':'';e.append(c)}
+  e.onclick=()=>{if(to)return move(to);sel=ms.some(m=>m.f==i)?i:null;draw()};$('b').append(e)});
+ const who=g.t=='b'?'Black':'Red';
+ $('msg').textContent=!ms.length?'🎉 '+(g.t=='b'?'Red':'Black')+' wins!':who+"'s turn"+(ms[0].x!==undefined?' (you must jump)':'');celebrate(ms.length?null:g.t=='b'?'Red':'Black');save()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(g))}catch(e){}}
+function play(n){hist.push(g);g=n;sel=null;draw()}
+$('undo').onclick=()=>{if(hist.length){g=hist.pop();sel=null;$('promo').hidden=true;draw()}};
+$('new').onclick=()=>$('sure').hidden=false;$('no').onclick=()=>$('sure').hidden=true;
+$('yes').onclick=()=>{$('sure').hidden=true;hist=[];sel=null;g=fresh();draw();scrollTo(0,0)};
+// ---- Winner celebration ----
+let fx=null;
+function celebrate(name){
+ if(!name){if(fx){fx.remove();fx=null}return}
+ if(fx)return;
+ const box=fx=document.createElement('div');box.className='win';
+ box.innerHTML=`<canvas></canvas><button><b>🏆</b>${name} wins!<small>Champion! Tap to close</small></button>`;
+ document.body.append(box);
+ box.lastChild.onclick=()=>box.style.display='none';
+ const cv=box.firstChild,x=cv.getContext('2d'),W=cv.width=innerWidth,H=cv.height=innerHeight;
+ const rnd=n=>Math.random()*n,bit=(px,py,vx,vy,life)=>({x:px,y:py,vx,vy,life,h:rnd(360),r:rnd(6.3)});
+ let a=[],last=0;
+ (function frame(ms=0){
+  if(fx!==box||box.style.display=='none')return;
+  if(a.length<500)for(let i=0;i<3;i++)a.push(bit(rnd(W),-10,rnd(2)-1,2+rnd(2),400));
+  if(ms-last>500){last=ms;const px=W*(.15+rnd(.7)),py=H*(.1+rnd(.35));for(let i=0;i<40;i++){const t=rnd(6.3),v=1+rnd(4);a.push(bit(px,py,Math.cos(t)*v,Math.sin(t)*v,60))}}
+  x.clearRect(0,0,W,H);
+  a=a.filter(p=>p.life-->0&&p.y<H);
+  for(const p of a){p.x+=p.vx;p.y+=p.vy;if(p.life<60)p.vy+=.06;p.r+=.15;
+   x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=`hsl(${p.h},95%,62%)`;x.fillRect(-4,-2,8,5);x.restore()}
+  requestAnimationFrame(frame);
+ })();
+}
+// ---- Drag and drop (tapping still works) ----
+let drag=null,dragged=false;
+$('b').addEventListener('pointerdown',e=>{
+ dragged=false;const sq=e.target.closest('#b>button');
+ if(sq&&sq.firstChild)drag={i:[...$('b').children].indexOf(sq),x:e.clientX,y:e.clientY,el:sq.firstChild,ghost:null};
+});
+addEventListener('pointermove',e=>{
+ if(!drag)return;
+ if(!drag.ghost){
+  if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return;
+  dragged=true;const r=drag.el.getBoundingClientRect(),c=drag.el.cloneNode(true);
+  c.className+=' ghost';c.style.width=r.width+'px';c.style.height=r.height+'px';
+  c.style.fontSize=getComputedStyle(drag.el).fontSize;
+  document.body.append(c);drag.ghost=c;drag.el.style.opacity=.25;
+ }
+ drag.ghost.style.left=e.clientX+'px';drag.ghost.style.top=e.clientY+'px';
+});
+function drop(e){
+ const d=drag;drag=null;if(!d||!d.ghost)return;
+ d.ghost.remove();d.el.style.opacity='';
+ const sq=e.type=='pointerup'&&document.elementFromPoint(e.clientX,e.clientY)?.closest('#b>button');
+ if(!sq)return;
+ const t=[...$('b').children].indexOf(sq);if(t==d.i)return;
+ sel=null;draw();$('b').children[d.i].click();
+ const before=g;$('b').children[t].click();
+ if(g===before&&$('promo').hidden){sel=null;draw()}
+}
+addEventListener('pointerup',drop);addEventListener('pointercancel',drop);
+$('b').addEventListener('click',e=>{if(dragged&&e.isTrusted){dragged=false;e.stopPropagation()}},true);
+try{g=JSON.parse(localStorage.getItem(KEY))}catch(e){}g=g||fresh();draw();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>

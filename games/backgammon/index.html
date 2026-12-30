@@ -23,13 +23,12 @@ background-image:linear-gradient(145deg,#ffffff55,#ffffff00 45%,#00000055);box-s
 #b .sel{outline:3px solid #fff}#b .to{outline:3px dashed #7dff9b}#b .tray{height:190px;background:#0006;border:2px solid var(--trim,#8a5a2b);border-radius:4px;padding:1px 0;display:flex;flex-direction:column;align-items:center}
 #b .tray.low{flex-direction:column-reverse}#b .tray .c{width:24px}#b .tray .c+.c{margin-top:-13px}#b .tray.low .c+.c{margin:0 0 -13px}
 #b .tray.to{border:3px dashed #7dff9b}
-#ctl{margin:10px;display:flex;gap:24px;justify-content:center;flex-wrap:wrap}</style>    <link rel="icon" type="image/png" href="/images/m_favicon_simple_t.png">
-</head><body><main>
+#ctl{margin:10px;display:flex;gap:24px;justify-content:center;flex-wrap:wrap}</style></head><body><main>
 <h2>Backgammon</h2><div id="pick"><label>Player 1<select id="c0"></select></label><label>Player 2<select id="c1"></select></label><div style="margin-top:6px"><label>Board<select id="theme"><option value="0">Green</option><option value="1">Wood</option></select></label></div></div><div id="msg"></div><div id="b"></div><div id="dice"></div>
 <div id="ctl"><button id="act"></button><button id="undo">Undo</button></div>
 <details style="margin-top:80px"><summary style="display:inline-block;border:1px solid #fff6;border-radius:8px;padding:8px 12px">How to play</summary>
 <p style="margin-top:10px;text-align:left;line-height:1.5">Two players share the phone. Choose piece and board colors before starting. Player 1 moves from the top right, around the left side, to the bottom right. Player 2 goes the opposite way.<br><br>
-Tap Start game: each player gets one die, and the higher number goes first using both. After that, tap Roll, tap one of your checkers, then tap a highlighted point. Each die is one move; doubles give four. Then tap Done and pass the phone.<br><br>
+Tap Start game: each player gets one die, and the higher number goes first using both. After that, tap Roll, tap one of your checkers, then tap a highlighted point. Each die is one move; doubles give four. When your moves are used up, pass the phone. You can Undo until the other player taps Roll.<br><br>
 You can't land on a point with two or more opposing checkers. Landing on a single one sends it to the bar, and it must re-enter before its owner moves anything else.<br><br>
 Once all your checkers are in your last six points, tap a checker, then tap your tray on the right edge when it has a green outline. First to bear off all 15 wins.</p></details>
 <button id="new" style="display:block;margin:60px auto 30px;font-size:14px;opacity:.7">New game</button></main>
@@ -127,19 +126,18 @@ function draw(){
  tumble=false;
  $('msg').textContent=g.fresh?'Ready to play?':g.note?g.note:won?'🎉 '+NAME[p]+' wins!':`${NAME[p]}'s turn${g.rolled&&!m.length&&g.dice.length?' (no legal move)':''}`;
  const act=$('act');
- act.textContent=g.fresh?'Start game':g.rolled?'Done':'Roll';
+ act.textContent=g.fresh?'Start game':g.rolled?NAME[1-p]+': Roll':'Roll';
  act.disabled=won||(g.rolled&&m.length>0);
- act.style.opacity=act.disabled?.4:1;
+ act.style.display=act.disabled?'none':'';
  try{localStorage.setItem(KEY,JSON.stringify(g))}catch(e){}
 }
 $('act').onclick=()=>{
- tumble=g.fresh||!g.rolled;
+ tumble=true;
  if(g.fresh){ // opening roll: one die each, higher goes first and plays both
   let x,y;do{x=die();y=die()}while(x==y);
   Object.assign(g,{fresh:false,turn:x>y?0:1,dice:[x,y],rolled:true,note:`${NAME[0]} rolled ${x}, ${NAME[1]} rolled ${y}. ${NAME[x>y?0:1]} starts!`});
  }
- else if(g.rolled){g.turn=1-g.turn;g.dice=[];g.rolled=false;delete g.note}
- else{const a=die(),b=die();g.dice=a==b?[a,a,a,a]:[a,b];g.rolled=true}
+ else{if(g.rolled){g.turn=1-g.turn;delete g.note}const a=die(),b=die();g.dice=a==b?[a,a,a,a]:[a,b];g.rolled=true}
  hist=[];sel=null;draw();
 };
 $('undo').onclick=()=>{if(hist.length){g=JSON.parse(hist.pop());sel=null;draw()}};
